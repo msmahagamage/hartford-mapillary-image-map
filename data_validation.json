@@ -1,0 +1,59 @@
+{
+  "point_ids_verified_by_decoding_archive": 595098,
+  "original_unique_ids": 595098,
+  "all_ids_preserved": true,
+  "all_points_inside_city": true,
+  "overview_counts": {
+    "8": {
+      "groups": 2,
+      "represented_images": 595098,
+      "panoramic_images": 165767,
+      "nonpanoramic_images": 429331
+    },
+    "9": {
+      "groups": 4,
+      "represented_images": 595098,
+      "panoramic_images": 165767,
+      "nonpanoramic_images": 429331
+    },
+    "10": {
+      "groups": 8,
+      "represented_images": 595098,
+      "panoramic_images": 165767,
+      "nonpanoramic_images": 429331
+    },
+    "11": {
+      "groups": 24,
+      "represented_images": 595098,
+      "panoramic_images": 165767,
+      "nonpanoramic_images": 429331
+    },
+    "12": {
+      "groups": 65,
+      "represented_images": 595098,
+      "panoramic_images": 165767,
+      "nonpanoramic_images": 429331
+    },
+    "13": {
+      "groups": 212,
+      "represented_images": 595098,
+      "panoramic_images": 165767,
+      "nonpanoramic_images": 429331
+    },
+    "14": {
+      "groups": 669,
+      "represented_images": 595098,
+      "panoramic_images": 165767,
+      "nonpanoramic_images": 429331
+    },
+    "15": {
+      "groups": 1926,
+      "represented_images": 595098,
+      "panoramic_images": 165767,
+      "nonpanoramic_images": 429331
+    }
+  },
+  "tile_count": 319,
+  "roads": 1349,
+  "boundary_geoid": "0937000"
+}

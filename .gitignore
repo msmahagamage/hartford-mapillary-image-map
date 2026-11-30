@@ -1,0 +1,5 @@
+.build-cache/
+qa/
+__pycache__/
+*.pyc
+.DS_Store
