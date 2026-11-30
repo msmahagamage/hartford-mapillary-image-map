@@ -2,18 +2,17 @@
 <html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Explore Mapillary street-view image locations in Hartford, Connecticut. Search image IDs and view city boundaries and roads.">
+  <meta name="description" content="Explore Mapillary street-view image locations in Hartford, Connecticut. Filter individual image locations by capture year and image type.">
   <title>Hartford Image Atlas</title>
-  <link rel="stylesheet" href="vendor/maplibre-gl.css"><link rel="stylesheet" href="styles.css">
-  <script defer src="vendor/maplibre-gl.js"></script><script defer src="vendor/pmtiles.js"></script><script defer src="app.js"></script>
+  <link rel="stylesheet" href="vendor/maplibre-gl.css"><link rel="stylesheet" href="styles.css?v=2">
+  <script defer src="vendor/maplibre-gl.js"></script><script defer src="vendor/pmtiles.js"></script><script defer src="app.js?v=2"></script>
 </head>
 <body>
-<header class="app-header"><div class="brand"><span class="brand-mark" aria-hidden="true">H</span><div><h1>Hartford Image Atlas</h1><p>Street-view image locations · Connecticut</p></div></div><div class="header-meta"><span class="live-dot" aria-hidden="true"></span><span id="header-count">Loading dataset</span><a href="https://github.com/msmahagamage/hartford-mapillary-image-map" target="_blank" rel="noopener">About this map ↗</a></div></header>
+<header class="app-header"><div class="brand"><span class="brand-mark" aria-hidden="true">H</span><div><h1>Hartford Image Atlas</h1><p>Street-view image locations · Connecticut</p></div></div><div class="header-meta"><span class="live-dot" aria-hidden="true"></span><span id="header-count">Loading dataset</span></div></header>
 <main class="workspace">
-<aside class="sidebar" aria-label="Map search and image details">
-  <section class="panel-section"><p class="eyebrow">EXPLORE THE COLLECTION</p><h2>Find an image location</h2><p class="intro">Search an image ID, or zoom in and select a point on the map.</p>
-    <form id="search-form"><label class="sr-only" for="image-search">Mapillary image ID</label><div class="search-row"><input id="image-search" type="text" inputmode="numeric" autocomplete="off" placeholder="Enter a Mapillary image ID"><button type="submit" id="search-button">Find</button></div></form>
-    <p id="search-message" class="small status-message" role="status" aria-live="polite"></p>
+<aside class="sidebar" aria-label="Map filters and image details">
+  <section class="panel-section"><p class="eyebrow">EXPLORE THE COLLECTION</p><h2>Explore image locations</h2><p class="intro">Filter by capture year and image type. Select any point to view its details.</p>
+    <label class="field-label year-label" for="year-filter">CAPTURE YEAR (UTC)</label><select id="year-filter"><option value="all">All years</option></select>
     <div class="dataset-stats"><strong id="selected-count">—</strong><span id="selected-count-label">image locations</span></div>
     <div class="segmented" role="group" aria-label="Image type"><button type="button" data-mode="all" aria-pressed="true">All</button><button type="button" data-mode="panoramic" aria-pressed="false">Panoramic</button><button type="button" data-mode="nonpanoramic" aria-pressed="false">Nonpanoramic</button></div>
     <div class="type-legend"><span><i class="dot pano"></i>Panoramic <strong id="pano-count">—</strong></span><span><i class="dot nonpano"></i>Nonpanoramic <strong id="nonpano-count">—</strong></span></div>
@@ -24,10 +23,9 @@
     <div id="nearby-images" hidden><label class="field-label" for="nearby-select">OTHER IMAGES AT THIS SCREEN LOCATION</label><select id="nearby-select"></select><p id="overlap-note" class="small muted"></p></div>
   </section>
   <section class="panel-section"><h2>Reference layers</h2><label class="layer-toggle"><span><i class="line-swatch roads"></i>Roads and street names</span><input id="toggle-roads" type="checkbox" checked></label><label class="layer-toggle"><span><i class="line-swatch boundary"></i>Hartford city boundary</span><input id="toggle-boundary" type="checkbox" checked></label><button id="fit-city" class="secondary-button" type="button">Show all of Hartford</button><p class="small muted">Base map: Census roads and water. These reference layers are hosted with this website.</p></section>
-  <section class="panel-section about-section"><details><summary>About the data</summary><p>Study window: January 1, 2014–November 20, 2026, inclusive UTC.</p><p>Image locations come from the saved Mapillary image-point layer, clipped to Hartford city. Overview circles group nearby locations; zoom in to inspect individual image IDs.</p><p>Points have not been snapped to roads. Positions reflect tile coordinate precision, and image availability online may change.</p><p>Roads, water and the city boundary use US Census Bureau TIGER/Line 2026 data. A road line does not imply image coverage.</p><a href="data/summary.json" target="_blank" rel="noopener">Dataset details ↗</a></details></section>
   <footer class="sidebar-footer">Mapillary image metadata · US Census Bureau reference data</footer>
 </aside>
-<section class="map-shell" aria-label="Hartford image location map"><div id="map" role="region" aria-label="Interactive map of Hartford street-view image locations"></div><div class="map-caption"><span id="map-scale-mode">Loading map</span><span>Click a group to zoom in</span></div><div id="map-notice" class="map-notice" role="status">Loading Hartford reference layers and image locations…</div><div class="map-key"><span><i class="dot pano"></i>Panoramic image</span><span><i class="dot nonpano"></i>Nonpanoramic image</span><span><i class="line-swatch boundary"></i>City boundary</span></div></section>
+<section class="map-shell" aria-label="Hartford image location map"><div id="map" role="region" aria-label="Interactive map of Hartford street-view image locations"></div><div class="map-caption"><span id="map-scale-mode">Loading map</span><span>Select a point to view its details</span></div><div id="map-notice" class="map-notice" role="status">Loading Hartford reference layers and image locations…</div><div class="map-key"><span><i class="dot pano"></i>Panoramic image</span><span><i class="dot nonpano"></i>Nonpanoramic image</span><span><i class="line-swatch boundary"></i>City boundary</span></div></section>
 </main>
 <noscript>This interactive map requires JavaScript.</noscript>
 </body></html>

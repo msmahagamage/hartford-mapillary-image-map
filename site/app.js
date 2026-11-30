@@ -1,33 +1,38 @@
 (() => {
   'use strict';
   const el=id=>document.getElementById(id),fmt=n=>Number(n).toLocaleString('en-US');
-  const colors={pano:'#067f83',non:'#c75d31',ink:'#243e51'};
-  let map,summary,mode='all',selected=null,nearby=[],ready=false;const lookups=new Map();
+  const colors={pano:'#008c45',non:'#f03b12',ink:'#243e51'};
+  let map,summary,mode='all',year='all',selected=null,nearby=[],ready=false;const lookups=new Map();
   const notice=message=>{el('map-notice').hidden=!message;el('map-notice').textContent=message||'';};
   const dateLabel=d=>new Date(Number(d)*86400000).toISOString().slice(0,10);
-  const groupProperty=()=>mode==='panoramic'?'panos':mode==='nonpanoramic'?'nonpanos':'all';
-  const pointFilter=()=>mode==='all'?['has','image_id']:['==',['get','p'],mode==='panoramic'?1:0];
+  const pointFilter=()=>{
+    const filter=['all',['has','image_id']];
+    if(mode!=='all')filter.push(['==',['get','p'],mode==='panoramic'?1:0]);
+    if(year!=='all')filter.push(['>=',['get','d'],Date.UTC(Number(year),0,1)/86400000],['<',['get','d'],Date.UTC(Number(year)+1,0,1)/86400000]);
+    return filter;
+  };
+  const matches=image=>(mode==='all'||image.p===(mode==='panoramic'?1:0))&&(year==='all'||dateLabel(image.d).startsWith(year));
   const escapeHTML=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
   function updateZoomLabel(){
-    const detail=map.getZoom()>=summary.point_detail_zoom;
-    el('map-scale-mode').textContent=detail?'Individual image locations':'Grouped image locations';
-    el('map-scale-mode').nextElementSibling.textContent=detail?'Click a point to inspect its image ID':'Click a group to zoom in';
+    el('map-scale-mode').textContent='Individual image locations';
+    el('map-scale-mode').nextElementSibling.textContent='Select a point to view its details';
   }
   function setMode(value){
     mode=value;
     document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
-    const total=mode==='panoramic'?summary.panoramic_count:mode==='nonpanoramic'?summary.nonpanoramic_count:summary.image_count;
-    el('selected-count').textContent=fmt(total);el('selected-count-label').textContent=mode==='all'?'image locations':mode==='panoramic'?'panoramic images':'nonpanoramic images';
+    const counts=year==='all'?{all:summary.image_count,panoramic:summary.panoramic_count,nonpanoramic:summary.nonpanoramic_count}:summary.year_counts[year];
+    el('selected-count').textContent=fmt(counts[mode]);
+    el('selected-count-label').textContent=mode==='all'?'image locations':mode==='panoramic'?'panoramic images':'nonpanoramic images';
+    el('pano-count').textContent=fmt(counts.panoramic);el('nonpano-count').textContent=fmt(counts.nonpanoramic);
     if(!ready)return;
-    const prop=groupProperty();map.setFilter('image-groups',['>', ['get',prop],0]);map.setFilter('group-counts',['>', ['get',prop],0]);
-    map.setPaintProperty('image-groups','circle-radius',['step',['get',prop],5,10,9,100,13,1000,18,10000,23]);
-    map.setPaintProperty('image-groups','circle-color',mode==='panoramic'?colors.pano:mode==='nonpanoramic'?colors.non:colors.ink);
-    map.setLayoutProperty('group-counts','text-field',['case',['>=',['get',prop],1000],['concat',['to-string',['round',['/',['get',prop],1000]]],'k'],['to-string',['get',prop]]]);
     map.setFilter('image-points',pointFilter());
-    if(selected&&((mode==='panoramic'&&selected.p!==1)||(mode==='nonpanoramic'&&selected.p!==0)))clearSelection();
+    if(selected&&!matches(selected))clearSelection();
   }
+  function setYear(value){year=value;el('year-filter').value=value;setMode(mode);}
+
   function clearSelection(){
+    const url=new URL(location.href);url.searchParams.delete('image');history.replaceState(null,'',url);
     selected=null;el('selected-details').hidden=true;el('empty-selection').hidden=false;el('selected-badge').hidden=true;el('nearby-images').hidden=true;
     map.getSource('selected-image').setData({type:'FeatureCollection',features:[]});
   }
@@ -52,17 +57,6 @@
     const row=lookups.get(suffix).find(r=>r[0]===id);
     return row?{id:row[0],lon:row[1],lat:row[2],p:row[3],d:row[4]}:null;
   }
-  async function search(id){
-    if(!/^\d{5,24}$/.test(id)){el('search-message').textContent='Enter the numeric Mapillary image ID.';return;}
-    el('search-button').disabled=true;el('search-message').textContent='Finding the image location…';
-    try{
-      const image=await lookupImage(id);
-      if(!image){el('search-message').textContent='This ID is not in the Hartford city dataset for the study dates.';return;}
-      if((mode==='panoramic'&&image.p!==1)||(mode==='nonpanoramic'&&image.p!==0))setMode('all');
-      el('nearby-images').hidden=true;selectImage(image,{move:true});el('search-message').textContent='Image found. Its location is highlighted on the map.';
-    }catch(error){el('search-message').textContent=error.message;}
-    finally{el('search-button').disabled=false;}
-  }
   async function copy(text,message){
     try{await navigator.clipboard.writeText(text);el('copy-message').textContent=message;}
     catch(_){el('copy-message').textContent='Copy was unavailable. Select the image ID or copy this page’s address.';}
@@ -77,24 +71,19 @@
       const count=nearby.length;nearby=nearby.slice(0,100);
       const dropdown=el('nearby-select');dropdown.replaceChildren();
       for(const image of nearby){const option=document.createElement('option');option.value=image.id;option.textContent=dateLabel(image.d)+' · '+image.id;dropdown.appendChild(option);}
-      el('nearby-images').hidden=count<2;el('overlap-note').textContent=count>100?'Showing the nearest 100 of '+fmt(count)+' images under the click. Search an exact ID to find a specific image.':fmt(count)+' images lie within a small screen area around your click.';
+      el('nearby-images').hidden=count<2;el('overlap-note').textContent=count>100?'Showing the nearest 100 of '+fmt(count)+' images under the click. Zoom in to separate nearby points.':fmt(count)+' images lie within a small screen area around your click.';
       selectImage(nearby[0]);return;
-    }
-    const groups=map.queryRenderedFeatures(point,{layers:['image-groups']});
-    if(groups.length){
-      const group=groups[0],count=group.properties[groupProperty()];
-      el('search-message').textContent=fmt(count)+' images in this overview group. Zooming closer…';
-      map.flyTo({center:group.geometry.coordinates,zoom:Math.min(17,map.getZoom()+2),essential:false});return;
     }
     const roads=map.queryRenderedFeatures(point,{layers:['road-lines']});
     if(roads.length&&roads[0].properties.name)new maplibregl.Popup().setLngLat(map.unproject(point)).setHTML('<strong>'+escapeHTML(roads[0].properties.name)+'</strong><br>US Census TIGER/Line 2026 reference road').addTo(map);
   }
   async function start(){
     if(location.protocol==='file:'){notice('Open the published website, or serve this folder through a local web server. Direct file opening cannot load the map data.');return;}
-    const response=await fetch('data/summary.json');if(!response.ok)throw Error('Dataset details could not load.');summary=await response.json();
+    const response=await fetch('data/summary.json?v=2');if(!response.ok)throw Error('Dataset details could not load.');summary=await response.json();
+    for(const y of Object.keys(summary.year_counts).sort()){const option=document.createElement('option');option.value=y;option.textContent=y==='2026'?'2026 (through Nov 20)':y;el('year-filter').appendChild(option);}
     el('header-count').textContent=fmt(summary.image_count)+' image locations';el('pano-count').textContent=fmt(summary.panoramic_count);el('nonpano-count').textContent=fmt(summary.nonpanoramic_count);setMode('all');
     const protocol=new pmtiles.Protocol();maplibregl.addProtocol('pmtiles',protocol.tile);
-    const tiles='pmtiles://'+new URL('data/hartford-images.pmtiles',location.href).href;
+    const tiles='pmtiles://'+new URL('data/hartford-images-v2.pmtiles',location.href).href;
     const roadsWidth=['interpolate',['linear'],['zoom'],11,.3,14,.8,17,2,20,5];
     map=new maplibregl.Map({container:'map',center:[-72.681,41.765],zoom:12.8,minZoom:10,maxZoom:21,maxBounds:[[-72.91,41.58],[-72.45,41.96]],attributionControl:false,style:{version:8,glyphs:new URL('fonts/',location.href).href+'{fontstack}/{range}.pbf',sources:{
       city:{type:'geojson',data:'data/boundary.geojson'},roads:{type:'geojson',data:'data/roads.geojson'},water:{type:'geojson',data:'data/water.geojson'},images:{type:'vector',url:tiles,attribution:'Image metadata: <a href="https://www.mapillary.com/" target="_blank" rel="noopener">Mapillary</a> · Reference map: <a href="https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html" target="_blank" rel="noopener">US Census Bureau</a>'},'selected-image':{type:'geojson',data:{type:'FeatureCollection',features:[]}}},layers:[
@@ -104,16 +93,14 @@
       {id:'road-lines',type:'line',source:'roads',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':['match',['get','class'],'S1100','#b9a77d','S1200','#aeb9bd','#c6d0d2'],'line-width':roadsWidth}},
       {id:'road-labels',type:'symbol',source:'roads',minzoom:14,layout:{'symbol-placement':'line','text-field':['get','name'],'text-font':['Noto Sans Regular'],'text-size':11,'symbol-spacing':330,'text-max-angle':30,'text-padding':4},paint:{'text-color':'#63767c','text-halo-color':'#ffffff','text-halo-width':1.4}},
       {id:'city-boundary',type:'line',source:'city',paint:{'line-color':'#315c85','line-width':2.1,'line-dasharray':[3,1.5]}},
-      {id:'image-groups',type:'circle',source:'images','source-layer':'groups',maxzoom:16,paint:{'circle-color':colors.ink,'circle-radius':['step',['get','all'],5,10,9,100,13,1000,18,10000,23],'circle-opacity':.88,'circle-stroke-color':'#fff','circle-stroke-width':1.8}},
-      {id:'group-counts',type:'symbol',source:'images','source-layer':'groups',maxzoom:16,layout:{'text-field':['to-string',['get','all']],'text-font':['Noto Sans Regular'],'text-size':10,'text-allow-overlap':true,'text-ignore-placement':true},paint:{'text-color':'#fff'}},
-      {id:'image-points',type:'circle',source:'images','source-layer':'images',minzoom:16,paint:{'circle-color':['match',['get','p'],1,colors.pano,0,colors.non,'#788993'],'circle-radius':['interpolate',['linear'],['zoom'],16,2.1,18,3.6,21,6],'circle-opacity':.72,'circle-stroke-color':'#fff','circle-stroke-width':.5}},
+      {id:'image-points',type:'circle',source:'images','source-layer':'images',paint:{'circle-color':['match',['get','p'],1,colors.pano,0,colors.non,'#788993'],'circle-radius':['interpolate',['linear'],['zoom'],10,1.1,13,1.7,16,2.7,18,4,21,6],'circle-opacity':1,'circle-stroke-color':'#fff','circle-stroke-width':['interpolate',['linear'],['zoom'],13,0,16,.25,18,.5]}},
       {id:'selection-ring',type:'circle',source:'selected-image',paint:{'circle-radius':9,'circle-color':'rgba(255,255,255,.15)','circle-stroke-color':'#1c4d88','circle-stroke-width':3}}
     ]}});
     map.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');map.addControl(new maplibregl.ScaleControl({unit:'metric'}),'bottom-right');map.addControl(new maplibregl.AttributionControl({compact:false}),'bottom-right');
     map.on('error',event=>{console.error(event.error);notice('A map layer could not load. Refresh this page to retry. The reference map is hosted with the website.');});
-    map.on('load',()=>{ready=true;setMode(mode);map.fitBounds([[summary.bounds[0],summary.bounds[1]],[summary.bounds[2],summary.bounds[3]]],{padding:45,duration:0});updateZoomLabel();notice('');const id=new URL(location.href).searchParams.get('image');if(id){el('image-search').value=id;search(id);}});
-    map.on('zoomend',updateZoomLabel);map.on('click',event=>pickAt(event.point));map.on('mousemove',event=>{if(!ready)return;const hits=map.queryRenderedFeatures(event.point,{layers:['image-points','image-groups']});map.getCanvas().style.cursor=hits.length?'pointer':'';});
-    el('search-form').addEventListener('submit',event=>{event.preventDefault();if(ready)search(el('image-search').value.trim());});
+    map.on('load',()=>{ready=true;setMode(mode);map.fitBounds([[summary.bounds[0],summary.bounds[1]],[summary.bounds[2],summary.bounds[3]]],{padding:45,duration:0});updateZoomLabel();notice('');const id=new URL(location.href).searchParams.get('image');if(id&&/^\d{5,24}$/.test(id))lookupImage(id).then(image=>{if(image)selectImage(image,{move:true,share:false});}).catch(()=>{});});
+    map.on('zoomend',updateZoomLabel);map.on('click',event=>pickAt(event.point));map.on('mousemove',event=>{if(!ready)return;const hits=map.queryRenderedFeatures(event.point,{layers:['image-points']});map.getCanvas().style.cursor=hits.length?'pointer':'';});
+    el('year-filter').addEventListener('change',()=>setYear(el('year-filter').value));
     document.querySelectorAll('[data-mode]').forEach(button=>button.addEventListener('click',()=>setMode(button.dataset.mode)));
     el('toggle-roads').addEventListener('change',()=>['road-lines','road-labels'].forEach(id=>map.setLayoutProperty(id,'visibility',el('toggle-roads').checked?'visible':'none')));
     el('toggle-boundary').addEventListener('change',()=>map.setLayoutProperty('city-boundary','visibility',el('toggle-boundary').checked?'visible':'none'));
@@ -121,7 +108,7 @@
     el('nearby-select').addEventListener('change',()=>selectImage(nearby.find(i=>i.id===el('nearby-select').value)));
     el('copy-id').addEventListener('click',()=>selected&&copy(selected.id,'Image ID copied.'));
     el('copy-link').addEventListener('click',()=>selected&&copy(location.href,'Location link copied.'));
-    window.hartfordAtlas={map,summary,lookupImage,search,setMode,getSelected:()=>selected};
+    window.hartfordAtlas={map,summary,lookupImage,setMode,setYear,getSelected:()=>selected};
   }
   start().catch(error=>{console.error(error);notice('The map could not start: '+error.message);});
 })();

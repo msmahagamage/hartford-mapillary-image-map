@@ -7,8 +7,8 @@ A public web map for exploring Mapillary image ID locations within **Hartford ci
 ## What the map includes
 
 - 595,098 unique image locations: 165,767 panoramic and 429,331 nonpanoramic.
-- Exact image-ID lookup, clickable locations, UTC capture dates, and links to Mapillary.
-- Four views of the data: city overview groups, individual image locations, panoramic locations, and nonpanoramic locations.
+- Clickable locations, UTC capture dates, and links to Mapillary.
+- Individual image locations at all zoom levels, with combined capture-year and panoramic/nonpanoramic filters.
 - A reference base map of Census roads, street names, water, and the Hartford city boundary.
 - Controls for roads and the city outline, plus shareable links to selected image IDs.
 
@@ -16,9 +16,9 @@ The study window is **January 1, 2014, through November 20, 2026, inclusive UTC*
 
 ## How to use
 
-1. Open the website and zoom in. Overview circles are grouped counts, not camera positions.
-2. At zoom 16 and above, click an individual point to inspect the image ID.
-3. Where images overlap, use the image list in the sidebar or search the exact ID.
+1. Open the website and choose a capture year or All years.
+2. Choose All, Panoramic, or Nonpanoramic, and click a point to inspect its image ID.
+3. Where images overlap, zoom in or use the image list in the sidebar.
 4. Choose **View image on Mapillary** to open the associated image on the source platform.
 5. Copy a location link to share a selected ID with a colleague.
 
@@ -26,7 +26,7 @@ The study window is **January 1, 2014, through November 20, 2026, inclusive UTC*
 
 All scripts, map glyphs, roads, water, boundary geometry, and image location tiles are hosted with this website. **No external base-map server, API key, or Mapillary token is needed to view the map.** Links to view an actual image open Mapillary separately.
 
-The image locations use a PMTiles archive. At overview levels, every image contributes to a spatial group. At detailed zoom levels, the archive retains every original image ID. Exact-ID search uses 100 small static index files. This avoids loading the full 400 MB GeoJSON into a browser.
+The image locations use a PMTiles archive. The archive retains every image ID at each supported zoom, without clustering or sampling. Shareable selected-image links use small static index files. This avoids loading the full 400 MB GeoJSON into a browser.
 
 GitHub Actions publishes `site/` to GitHub Pages after a push to `main`.
 
@@ -59,7 +59,7 @@ python -m pip install -r tools/requirements.txt
 python tools/build_map_data.py --metadata PATH_TO_CSV --boundary PATH_TO_HARTFORD_GEOJSON --out site --cache PATH_TO_REFERENCE_ZIPS
 ```
 
-`data_validation.json` records the checks that every image ID survives archive encoding, overview counts preserve the totals, and all points fall inside the source city boundary. `site/data/summary.json` records counts, provenance, and source checksums.
+`data_validation.json` records the checks that every image ID survives archive encoding, individual point counts preserve the totals at every zoom, and all points fall inside the source city boundary. `site/data/summary.json` records counts, provenance, and source checksums.
 
 ## Third-party software
 
