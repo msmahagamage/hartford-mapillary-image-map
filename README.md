@@ -26,7 +26,7 @@ The study window is **January 1, 2014, through November 20, 2026, inclusive UTC*
 
 All scripts, map glyphs, roads, water, boundary geometry, and image location tiles are hosted with this website. **No external base-map server, API key, or Mapillary token is needed to view the map.** Links to view an actual image open Mapillary separately.
 
-The image locations use a PMTiles archive. The archive retains every image ID at each supported zoom, without clustering or sampling. Shareable selected-image links use small static index files. This avoids loading the full 400 MB GeoJSON into a browser.
+The image locations use static vector tiles. Each zoom level retains every image ID at each supported zoom, without clustering or sampling. Shareable selected-image links use small static index files. This avoids loading the full 400 MB GeoJSON into a browser.
 
 GitHub Actions publishes `site/` to GitHub Pages after a push to `main`.
 
@@ -48,7 +48,7 @@ Locations reflect the earlier tile snapshot and its coordinate precision. Some i
 python tools/serve_local.py site --port 8898
 ```
 
-Then open http://127.0.0.1:8898/. The included server supports HTTP byte-range requests for the PMTiles archive.
+Then open http://127.0.0.1:8898/. The included server serves the static map and vector tiles.
 
 ## Rebuild
 
