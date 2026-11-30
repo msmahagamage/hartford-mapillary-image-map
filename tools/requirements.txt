@@ -4,3 +4,4 @@ geopandas
 shapely
 mapbox-vector-tile
 pmtiles==3.8.1
+mercantile

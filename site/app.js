@@ -11,12 +11,19 @@
     if(year!=='all')filter.push(['>=',['get','d'],Date.UTC(Number(year),0,1)/86400000],['<',['get','d'],Date.UTC(Number(year)+1,0,1)/86400000]);
     return filter;
   };
+  const sequenceFilter=()=>{
+    const filter=['all',['has','sequence_id']];
+    if(year!=='all')filter.push(['==',['get','year'],Number(year)]);
+    if(mode!=='all')filter.push(['==',['get','p'],mode==='panoramic'?1:0]);
+    return filter;
+  };
   const matches=image=>(mode==='all'||image.p===(mode==='panoramic'?1:0))&&(year==='all'||dateLabel(image.d).startsWith(year));
   const escapeHTML=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
   function updateZoomLabel(){
-    el('map-scale-mode').textContent='Individual image locations';
-    el('map-scale-mode').nextElementSibling.textContent='Select a point to view its details';
+    const points=el('toggle-points').checked,lines=el('toggle-sequences').checked;
+    el('map-scale-mode').textContent=points?(lines?'Image locations & sequence lines':'Individual image locations'):(lines?'Sequence lines':'Reference map');
+    el('map-scale-mode').nextElementSibling.textContent=points?(lines?'Select a point or line to view its details':'Select a point to view its details'):(lines?'Select a line to view its details':'Explore Hartford roads and boundary');
   }
   function setMode(value){
     mode=value;
@@ -27,6 +34,7 @@
     el('pano-count').textContent=fmt(counts.panoramic);el('nonpano-count').textContent=fmt(counts.nonpanoramic);
     if(!ready)return;
     map.setFilter('image-points',pointFilter());
+    map.setFilter('sequence-lines',sequenceFilter());
     if(selected&&!matches(selected))clearSelection();
   }
   function setYear(value){year=value;el('year-filter').value=value;setMode(mode);}
@@ -74,6 +82,11 @@
       el('nearby-images').hidden=count<2;el('overlap-note').textContent=count>100?'Showing the nearest 100 of '+fmt(count)+' images under the click. Zoom in to separate nearby points.':fmt(count)+' images lie within a small screen area around your click.';
       selectImage(nearby[0]);return;
     }
+    const sequences=map.queryRenderedFeatures(box,{layers:['sequence-lines']});
+    if(sequences.length){
+      const p=sequences[0].properties;
+      new maplibregl.Popup().setLngLat(map.unproject(point)).setHTML('<strong>Sequence line</strong><br>Sequence ID: '+escapeHTML(p.sequence_id)+'<br>Sequence capture date UTC: '+escapeHTML(p.date)+'<br>Type: '+(p.p===1?'Panoramic':p.p===0?'Nonpanoramic':'Unknown')).addTo(map);return;
+    }
     const roads=map.queryRenderedFeatures(point,{layers:['road-lines']});
     if(roads.length&&roads[0].properties.name)new maplibregl.Popup().setLngLat(map.unproject(point)).setHTML('<strong>'+escapeHTML(roads[0].properties.name)+'</strong><br>US Census TIGER/Line 2026 reference road').addTo(map);
   }
@@ -84,22 +97,25 @@
     el('header-count').textContent=fmt(summary.image_count)+' image locations';el('pano-count').textContent=fmt(summary.panoramic_count);el('nonpano-count').textContent=fmt(summary.nonpanoramic_count);setMode('all');
     const roadsWidth=['interpolate',['linear'],['zoom'],11,.3,14,.8,17,2,20,5];
     map=new maplibregl.Map({container:'map',center:[-72.681,41.765],zoom:12.8,minZoom:10,maxZoom:21,maxBounds:[[-72.91,41.58],[-72.45,41.96]],attributionControl:false,style:{version:8,glyphs:new URL('fonts/',location.href).href+'{fontstack}/{range}.pbf',sources:{
-      city:{type:'geojson',data:'data/boundary.geojson'},roads:{type:'geojson',data:'data/roads.geojson'},water:{type:'geojson',data:'data/water.geojson'},images:{type:'vector',tiles:[new URL('data/tiles/{z}/{x}/{y}.pbf',location.href).href.replaceAll('%7B','{').replaceAll('%7D','}')],minzoom:10,maxzoom:16,bounds:summary.bounds,attribution:'Image metadata: <a href="https://www.mapillary.com/" target="_blank" rel="noopener">Mapillary</a> · Reference map: <a href="https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html" target="_blank" rel="noopener">US Census Bureau</a>'},'selected-image':{type:'geojson',data:{type:'FeatureCollection',features:[]}}},layers:[
+      city:{type:'geojson',data:'data/boundary.geojson'},roads:{type:'geojson',data:'data/roads.geojson'},water:{type:'geojson',data:'data/water.geojson'},sequences:{type:'geojson',data:'data/sequences.geojson',tolerance:0},images:{type:'vector',tiles:[new URL('data/tiles/{z}/{x}/{y}.pbf',location.href).href.replaceAll('%7B','{').replaceAll('%7D','}')],minzoom:10,maxzoom:16,bounds:summary.bounds,attribution:'Image metadata: <a href="https://www.mapillary.com/" target="_blank" rel="noopener">Mapillary</a> · Reference map: <a href="https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html" target="_blank" rel="noopener">US Census Bureau</a>'},'selected-image':{type:'geojson',data:{type:'FeatureCollection',features:[]}}},layers:[
       {id:'background',type:'background',paint:{'background-color':'#edf2f2'}},
       {id:'city-fill',type:'fill',source:'city',paint:{'fill-color':'#fafcfb','fill-opacity':1}},
       {id:'water-fill',type:'fill',source:'water',paint:{'fill-color':'#bddbe5','fill-opacity':.9}},
       {id:'road-lines',type:'line',source:'roads',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':['match',['get','class'],'S1100','#b9a77d','S1200','#aeb9bd','#c6d0d2'],'line-width':roadsWidth}},
       {id:'road-labels',type:'symbol',source:'roads',minzoom:14,layout:{'symbol-placement':'line','text-field':['get','name'],'text-font':['Noto Sans Regular'],'text-size':11,'symbol-spacing':330,'text-max-angle':30,'text-padding':4},paint:{'text-color':'#63767c','text-halo-color':'#ffffff','text-halo-width':1.4}},
       {id:'city-boundary',type:'line',source:'city',paint:{'line-color':'#315c85','line-width':2.1,'line-dasharray':[3,1.5]}},
+      {id:'sequence-lines',type:'line',source:'sequences',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#742fc4','line-opacity':.85,'line-width':['interpolate',['linear'],['zoom'],10,1,13,1.4,16,2.5,19,4]}},
       {id:'image-points',type:'circle',source:'images','source-layer':'images',paint:{'circle-color':['match',['get','p'],1,colors.pano,0,colors.non,'#788993'],'circle-radius':['interpolate',['linear'],['zoom'],10,1.1,13,1.7,16,2.7,18,4,21,6],'circle-opacity':1,'circle-stroke-color':'#fff','circle-stroke-width':['interpolate',['linear'],['zoom'],13,0,16,.25,18,.5]}},
       {id:'selection-ring',type:'circle',source:'selected-image',paint:{'circle-radius':9,'circle-color':'rgba(255,255,255,.15)','circle-stroke-color':'#1c4d88','circle-stroke-width':3}}
     ]}});
     map.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');map.addControl(new maplibregl.ScaleControl({unit:'metric'}),'bottom-right');map.addControl(new maplibregl.AttributionControl({compact:false}),'bottom-right');
     map.on('error',event=>{console.error(event.error);notice('A map layer could not load. Refresh this page to retry. The reference map is hosted with the website.');});
     map.on('load',()=>{ready=true;setMode(mode);map.fitBounds([[summary.bounds[0],summary.bounds[1]],[summary.bounds[2],summary.bounds[3]]],{padding:45,duration:0});updateZoomLabel();notice('');const id=new URL(location.href).searchParams.get('image');if(id&&/^\d{5,24}$/.test(id))lookupImage(id).then(image=>{if(image)selectImage(image,{move:true,share:false});}).catch(()=>{});});
-    map.on('zoomend',updateZoomLabel);map.on('click',event=>pickAt(event.point));map.on('mousemove',event=>{if(!ready)return;const hits=map.queryRenderedFeatures(event.point,{layers:['image-points']});map.getCanvas().style.cursor=hits.length?'pointer':'';});
+    map.on('zoomend',updateZoomLabel);map.on('click',event=>pickAt(event.point));map.on('mousemove',event=>{if(!ready)return;const hits=map.queryRenderedFeatures(event.point,{layers:['image-points','sequence-lines']});map.getCanvas().style.cursor=hits.length?'pointer':'';});
     el('year-filter').addEventListener('change',()=>setYear(el('year-filter').value));
     document.querySelectorAll('[data-mode]').forEach(button=>button.addEventListener('click',()=>setMode(button.dataset.mode)));
+    el('toggle-points').addEventListener('change',()=>{map.setLayoutProperty('image-points','visibility',el('toggle-points').checked?'visible':'none');if(!el('toggle-points').checked)clearSelection();updateZoomLabel();});
+    el('toggle-sequences').addEventListener('change',()=>{map.setLayoutProperty('sequence-lines','visibility',el('toggle-sequences').checked?'visible':'none');updateZoomLabel();});
     el('toggle-roads').addEventListener('change',()=>['road-lines','road-labels'].forEach(id=>map.setLayoutProperty(id,'visibility',el('toggle-roads').checked?'visible':'none')));
     el('toggle-boundary').addEventListener('change',()=>map.setLayoutProperty('city-boundary','visibility',el('toggle-boundary').checked?'visible':'none'));
     el('fit-city').addEventListener('click',()=>map.fitBounds([[summary.bounds[0],summary.bounds[1]],[summary.bounds[2],summary.bounds[3]]],{padding:45}));

@@ -9,6 +9,7 @@ A public web map for exploring Mapillary image ID locations within **Hartford ci
 - 595,098 unique image locations: 165,767 panoramic and 429,331 nonpanoramic.
 - Clickable locations, UTC capture dates, and links to Mapillary.
 - Individual image locations at all zoom levels, with combined capture-year and panoramic/nonpanoramic filters.
+- Purple sequence lines clipped to Hartford city, with separate switches for image points and sequence lines. Year and image-type filters apply to both layers. Click a line to inspect its sequence ID and sequence capture date.
 - A reference base map of Census roads, street names, water, and the Hartford city boundary.
 - Controls for roads and the city outline, plus shareable links to selected image IDs.
 
@@ -64,3 +65,7 @@ python tools/build_map_data.py --metadata PATH_TO_CSV --boundary PATH_TO_HARTFOR
 ## Third-party software
 
 MapLibre GL JS 5.7.1 and PMTiles JavaScript 4.5.0 are bundled with their licenses under `site/vendor/`. Noto Sans map glyphs are bundled with their font license under `site/fonts/`. The font glyph file originated from the MapLibre demonstration font distribution. Source data remain subject to their providersâ€™ applicable terms and attribution requirements.
+
+## Sequence layer
+
+`data/sequences.geojson` contains 10,346 clipped line components from 5,714 retained tile fragments representing 3,385 distinct sequence IDs. `tools/build_sequence_layer.py` reads the existing retained Northeast sequence parts, verifies their checksums and batch tile IDs, and clips the line geometry to the Hartford city boundary. It preserves the existing geometry and does not join image points or snap lines to roads. Line filters use each source sequence feature’s capture timestamp and panoramic flag; point filters use the corresponding image attributes. Sequence capture years may differ from capture years of individual images in the same sequence. These lines describe supplied sequence geometry, not verified road coverage. `sequence_validation.json` records the source and spatial checks.

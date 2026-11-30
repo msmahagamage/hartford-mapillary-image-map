@@ -1,0 +1,51 @@
+{
+  "source": "Retained Northeast sequence fragments; no image-point connections generated",
+  "city_geoid": "0937000",
+  "source_run": "e070162d3bf886bf",
+  "source_parts_verified": [
+    {
+      "path": "part_009296.parquet",
+      "sha256": "e1e19e5291f28685beb7ff2171c8a00560e8a76a2d2bedb353772e1fd1a6890f"
+    },
+    {
+      "path": "part_009323.parquet",
+      "sha256": "9aa47ca5f6c1bf65c99bd4d4d0ba8eb9657eb0692b83475cfd6e9ada0124791a"
+    },
+    {
+      "path": "part_009350.parquet",
+      "sha256": "f03ca6a0d81fe4919f0e72456b46fbaaf15bb1cde51f330ded7d9c6c08f06b95"
+    },
+    {
+      "path": "part_009376.parquet",
+      "sha256": "3437ba2d7d11bd05d86719d37ef70066c380e6bd64f69a471962fd9e84786dbf"
+    },
+    {
+      "path": "part_009377.parquet",
+      "sha256": "0bd5a45be1b85c6fd6aa4eea2991aa8a7ca39872ff4d02bdc1e5d0c0280f00ab"
+    }
+  ],
+  "source_tiles": 24,
+  "retained_fragments_intersecting_city": 5714,
+  "line_components": 10346,
+  "distinct_sequence_ids": 3385,
+  "components_by_year": {
+    "2025": 1188,
+    "2024": 644,
+    "2022": 635,
+    "2019": 783,
+    "2021": 956,
+    "2023": 1423,
+    "2017": 228,
+    "2026": 421,
+    "2020": 1992,
+    "2018": 2036,
+    "2014": 1,
+    "2015": 21,
+    "2016": 18
+  },
+  "start_capture_date": "2014-07-06",
+  "end_capture_date": "2026-10-15",
+  "clipped_to_city": true,
+  "sha256": "7c17042f6260af5c708013e80a2e808786ef4c37bfdb0382974ed1e03d197e59",
+  "bytes": 4900840
+}
