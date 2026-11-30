@@ -72,6 +72,12 @@ def build(metadata,boundary,out,cache):
             image_id,gx,gy,p,d,i=r;x=int(gx*scale);y=int(gy*scale)
             features_by_tile[(x,y)].append({'id':int(i),'geometry':{'type':'Point','coordinates':[round((gx*scale-x)*extent),round((gy*scale-y)*extent)]},'properties':{'image_id':image_id,'p':int(p),'d':int(d)}})
         assert sum(map(len,features_by_tile.values()))==len(frame)
+        west,south,east,north=polygon.bounds
+        xmin=math.floor((west+180)/360*scale);xmax=math.floor((east+180)/360*scale)
+        ymin=math.floor((1-math.asinh(math.tan(math.radians(north)))/math.pi)/2*scale)
+        ymax=math.floor((1-math.asinh(math.tan(math.radians(south)))/math.pi)/2*scale)
+        for x in range(xmin,xmax+1):
+            for y in range(ymin,ymax+1):features_by_tile[(x,y)]
         point_tile_counts=[{'x':x,'y':y,'count':len(features)} for (x,y),features in features_by_tile.items()]
         layer='images'
         for (x,y),features in features_by_tile.items():
