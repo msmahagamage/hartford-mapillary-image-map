@@ -124,6 +124,7 @@
       {id:'selection-ring',type:'circle',source:'selected-image',paint:{'circle-radius':9,'circle-color':'rgba(255,255,255,.15)','circle-stroke-color':'#1c4d88','circle-stroke-width':3}}
     ]}});
     map.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');map.addControl(new maplibregl.ScaleControl({unit:'metric'}),'bottom-right');map.addControl(new maplibregl.AttributionControl({compact:false}),'bottom-right');
+    new ResizeObserver(()=>map.resize()).observe(el('map'));
     map.on('error',event=>{console.error(event.error);notice('A map layer could not load. Refresh this page to retry.');});
     map.on('load',()=>{ready=true;setMode(mode);map.fitBounds([[countySummary.bounds[0],countySummary.bounds[1]],[countySummary.bounds[2],countySummary.bounds[3]]],{padding:45,duration:0});updateZoomLabel();notice('');const id=new URL(location.href).searchParams.get('image');if(id&&/^\d{5,24}$/.test(id))lookupImage(id).then(image=>{if(image)selectImage(image,{move:true,share:false});}).catch(()=>{});});
     map.on('zoomend',updateZoomLabel);map.on('click',event=>pickAt(event.point));map.on('mousemove',event=>{if(!ready)return;const hits=map.queryRenderedFeatures(event.point,{layers:['image-points','sequence-lines','county-samples']});map.getCanvas().style.cursor=hits.length?'pointer':'';});
