@@ -4,3 +4,5 @@
 .year-label{margin-top:20px}#year-filter{width:100%;padding:10px;border:1px solid #c5d2d8;border-radius:7px;background:#fff;color:var(--navy)}
 
 .line-swatch.sequences{border-color:#742fc4;border-top-width:3px}
+
+.dot.samples{background:#176dc3}.line-swatch.county{border-color:#19395c;border-top-style:dashed}.sampling-note{margin-top:12px}.map-key{bottom:65px}@media(max-width:850px){.map-key{bottom:125px}}

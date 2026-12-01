@@ -1,6 +1,6 @@
 # Hartford Image Atlas
 
-A public web map for exploring Mapillary image ID locations within **Hartford city, Connecticut**.
+A public web map combining supplied sampling locations across **historical Hartford County, Connecticut**, with the existing Mapillary image and sequence layers for **Hartford city**.
 
 **Website:** https://msmahagamage.github.io/hartford-mapillary-image-map/
 
@@ -25,7 +25,7 @@ The study window is **January 1, 2014, through November 20, 2026, inclusive UTC*
 
 ## Base map and hosting
 
-All scripts, map glyphs, roads, water, boundary geometry, and image location tiles are hosted with this website. **No external base-map server, API key, or Mapillary token is needed to view the map.** Links to view an actual image open Mapillary separately.
+Scripts, map glyphs, city reference roads and water, city/county boundaries, sampling records, and image location tiles are hosted with this website. County-wide street context uses Esri World Street Map online tiles, capped at zoom 18 and overzoomed at closer scales. No API key or Mapillary token is needed to view the map. Links to view an actual image open Mapillary separately.
 
 The image locations use static vector tiles. Each zoom level retains every image ID at each supported zoom, without clustering or sampling. Shareable selected-image links use small static index files. This avoids loading the full 400 MB GeoJSON into a browser.
 
@@ -64,8 +64,18 @@ python tools/build_map_data.py --metadata PATH_TO_CSV --boundary PATH_TO_HARTFOR
 
 ## Third-party software
 
-MapLibre GL JS 5.7.1 and PMTiles JavaScript 4.5.0 are bundled with their licenses under `site/vendor/`. Noto Sans map glyphs are bundled with their font license under `site/fonts/`. The font glyph file originated from the MapLibre demonstration font distribution. Source data remain subject to their providers’ applicable terms and attribution requirements.
+MapLibre GL JS 5.7.1 and PMTiles JavaScript 4.5.0 are bundled with their licenses under `site/vendor/`. Noto Sans map glyphs are bundled with their font license under `site/fonts/`. The font glyph file originated from the MapLibre demonstration font distribution. Source data remain subject to their providersâ€™ applicable terms and attribution requirements.
 
 ## Sequence layer
 
-`data/sequences.geojson` contains 10,346 clipped line components from 5,714 retained tile fragments representing 3,385 distinct sequence IDs. `tools/build_sequence_layer.py` reads the existing retained Northeast sequence parts, verifies their checksums and batch tile IDs, and clips the line geometry to the Hartford city boundary. It preserves the existing geometry and does not join image points or snap lines to roads. Line filters use each source sequence feature�s capture timestamp and panoramic flag; point filters use the corresponding image attributes. Sequence capture years may differ from capture years of individual images in the same sequence. These lines describe supplied sequence geometry, not verified road coverage. `sequence_validation.json` records the source and spatial checks.
+`data/sequences.geojson` contains 10,346 clipped line components from 5,714 retained tile fragments representing 3,385 distinct sequence IDs. `tools/build_sequence_layer.py` reads the existing retained Northeast sequence parts, verifies their checksums and batch tile IDs, and clips the line geometry to the Hartford city boundary. It preserves the existing geometry and does not join image points or snap lines to roads. Line filters use each source sequence feature’s capture timestamp and panoramic flag; point filters use the corresponding image attributes. Sequence capture years may differ from capture years of individual images in the same sequence. These lines describe supplied sequence geometry, not verified road coverage. `sequence_validation.json` records the source and spatial checks.
+
+## Hartford County sampling layer
+
+The website initially shows the full historical county, with all 52,112 supplied sample records drawn as individual vector circles at every supported zoom. No sample is clustered, subsampled, or shown through a raster overlay. The existing 595,098 Hartford city image locations and city sequence lines remain available with their original filters and controls. Use **Show Hartford city** to return to the city extent. Blue sampling points have priority when clicking overlapping layers; turn the sample layer off to inspect underlying Mapillary images.
+
+`site/data/county-sampling/samples.json` preserves every source sample ID, coordinate, road/point code, road ID, tract value and ZIP code from the supplied `09003.txt`. The source has 52,099 distinct coordinate pairs, including 13 repeated coordinate records. The boundary represents GEOID 09003 from the Census2020 TIGERweb county layer. Of the records, 52,050 fall within or on that polygon and 62 lie outside. Amber points and a review filter expose these records without dropping them. These flags identify records for investigation, not confirmed errors. The county layer is independent of image-year and panoramic filters. Source `cnt`, `image_available`, and `latest_image_date` fields are not used as Mapillary availability evidence and are excluded from the web data.
+
+These are sampling locations, not confirmed available image locations. No sample-to-image availability matching has been performed. `county_sampling_validation.json` records the source SHA-256, checks and boundary query. All original city image and sequence data files remain unchanged.
+
+County boundary service: https://tigerweb.geo.census.gov/arcgis/rest/services/Census2020/tigerWMS_Census2020/MapServer/82
