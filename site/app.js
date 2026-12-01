@@ -186,7 +186,8 @@
       {id:'ruler-line',type:'line',source:'ruler',filter:['==',['geometry-type'],'LineString'],paint:{'line-color':'#192b3c','line-width':2.5,'line-dasharray':[3,2]}},
       {id:'ruler-endpoints',type:'circle',source:'ruler',filter:['==',['geometry-type'],'Point'],paint:{'circle-radius':6,'circle-color':'#fff','circle-stroke-color':'#192b3c','circle-stroke-width':2.5}}
     ]}});
-    map.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-left');map.addControl(new maplibregl.ScaleControl({unit:'metric'}),'bottom-right');map.addControl(new maplibregl.AttributionControl({compact:false}),'bottom-right');
+    map.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-left');map.addControl(new maplibregl.ScaleControl({unit:'metric'}),'bottom-right');map.addControl(new maplibregl.AttributionControl({compact:true}),'bottom-right');
+    map.once('load',()=>map.getContainer().querySelector('.maplibregl-ctrl-attrib.maplibregl-compact-show summary')?.click());
     new ResizeObserver(()=>map.resize()).observe(el('map'));
     map.on('error',event=>{console.error(event.error);notice('A map layer could not load. Refresh this page to retry.');});
     map.on('load',()=>{ready=true;el('ruler-toggle').disabled=false;setMode(mode);map.fitBounds([[countySummary.bounds[0],countySummary.bounds[1]],[countySummary.bounds[2],countySummary.bounds[3]]],{padding:45,duration:0});notice('');const id=new URL(location.href).searchParams.get('image');if(id&&/^\d{5,24}$/.test(id))lookupImage(id).then(image=>{if(image)selectImage(image,{move:true,share:false});}).catch(()=>{});});
