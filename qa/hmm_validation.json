@@ -1,0 +1,17 @@
+{
+  "validation_passed": true,
+  "images": 595098,
+  "sequence_groups": 3512,
+  "status_counts": {
+    "matched": 341388,
+    "review": 239551,
+    "unmatched": 14159
+  },
+  "web_export_all_ids_unique": true,
+  "unmatched_have_no_snapped_coordinate": true,
+  "duplicate_time_not_accepted": true,
+  "max_sample_snapped_to_edge_error_m": 3.711699625457907e-09,
+  "image_metadata_unchanged": true,
+  "all_python_in_notebook": true,
+  "notebook_cells_executed_on_full_dataset": true
+}

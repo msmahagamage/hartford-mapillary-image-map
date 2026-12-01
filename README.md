@@ -3,9 +3,10 @@
 Public Hartford web maps in one repository:
 
 - **Main image map:** https://msmahagamage.github.io/hartford-mapillary-image-map/
-- **Parking and access review:** https://msmahagamage.github.io/hartford-mapillary-image-map/parking-review.html
+- **HMM road-matching review:** https://msmahagamage.github.io/hartford-mapillary-image-map/hmm-review.html
+- **Deprecated parking-overlap experiment:** `parking-review.html` (not suitable for exclusion decisions).
 
-The main map preserves the city image locations and sequence geometry. The review map adds OSM parking/access context, all/candidate/remaining comparison modes, capture-year/type filters, area-by-area navigation, local review notes and JSON export. Sampling points are not displayed. Public parks are not part of the parking screen.
+The main map preserves the city image locations and sequence geometry. The current HMM review map compares original and snapped image points, selected TIGER edges, closest-road alternatives, and unresolved cases. It includes sequence/image navigation and local review-note export. Sampling points are not displayed. The earlier parking-overlap experiment is deprecated.
 
 ## What the map includes
 
@@ -105,10 +106,20 @@ Use **Next** and **Previous** below the long-step switch to review matching sour
 
 The current map omits the county sampling-point layer and its controls. The Esri street basemap remains visible inside and outside the city; the opaque city fill and water overlay are omitted. Panoramic locations use green, nonpanoramic locations use red, and long steps use black (yellow outline for the step under review). The map legend is vertical in the bottom-right corner. Source sampling files remain archived in the repository.
 
-## Parking and access review method
+## Deprecated parking and access experiment (do not use for exclusions)
 
 The review map uses mapped OSM parking polygons and 10 m buffers around parking aisles and driveways. Generic service/restricted access roads are an optional category, disabled by default. Candidate points receive an amber outline; candidate line portions are amber. Categories can overlap. The map reuses the original image vector tiles and stores only review flags for affected image IDs. It preserves individual points, has no clustering, and includes every Hartford image ID in the original map.
 
 The geographic screen is intentionally broader than Notebook 04's distance-competition classification. Nearby street imagery can be flagged, so inspect the examples before adopting exclusions. Current OSM data may differ from historical imagery. Areas are ordered by their all-year candidate image count; year/type filters change the global comparison counts, not that ordering. Only line portions overlapping a selected review region are hidden in the remaining-data preview. Neither preview modes nor local review notes modify source data. Browser notes are local and must be exported to share; they are not synchronized through GitHub.
 
 Rebuild: `python tools/build_parking_review.py` (requires the sibling Hartford Python helper and cached OSM snapshot). Provenance and source fingerprints are in `site/data/parking-review/summary.json`. The script verifies length conservation across line partitions and preserves the original sequence-file fingerprint. OSM context and resulting review flags are derived from **© OpenStreetMap contributors**, licensed under the **ODbL**: https://www.openstreetmap.org/copyright . Source issues are recorded in `qa/parking_review_osm_geometry_issues.csv`.
+
+## HMM road-matching review
+
+The current matching workflow is in **[notebooks/03_hmm_match_hartford_images.ipynb](notebooks/03_hmm_match_hartford_images.ipynb)**. All Python calculations and the website-export code are inside that notebook, including the HTML template. No local Python helper is required. The two earlier distance/heading and OSM-screening notebooks are superseded.
+
+The model uses TIGER/Line 2026 All Lines (09110) junction IDs, a 3 km routing margin, candidate-position distance emissions, normalized network-distance transition probabilities, an unmatched state, and Viterbi decoding. Complete-path score competition supplies a provisional review diagnostic, not calibrated accuracy probabilities. Routing is undirected and does not model one-way or turn restrictions. Image traces split at invalid time order, duplicate timestamps, long gaps, and implausible movements. Current-network/history differences and missing access roads remain limitations.
+
+The map covers all selected image observations and loads one contributor/sequence group at a time. Next/Previous controls review sequences or individual image IDs. Filters expose model-matched, review, unmatched, and HMM-versus-closest-road cases. Original and snapped coordinates remain separate. Blue edges indicate assignments, not full-length coverage. Gray connectors indicate snapping displacement, not travel paths. The original map and original datasets remain available. No parking polygon exclusion is applied. Browser review notes remain local unless exported.
+
+Model provenance and parameters are in `site/data/hmm-review/manifest.json`. The review dataset is exported from a full Hartford run, not a random image sample. The network is not a replacement for a separately defined TIGER completeness denominator. Validate a stratified sample and assess parameter sensitivity before manuscript use. The abandoned parking-overlap preview is retained only as a deprecated experiment; it should not inform removal decisions.
