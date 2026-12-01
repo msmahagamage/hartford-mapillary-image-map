@@ -1,0 +1,16 @@
+{
+  "threshold_m": 1000,
+  "comparison": ">=",
+  "distance_method": "WGS84 ellipsoidal distance between consecutive original retained-fragment vertices",
+  "threshold_applied_before_city_clipping": true,
+  "distinct_source_steps": 22,
+  "visible_line_parts": 22,
+  "distinct_sequence_ids": 13,
+  "retained_fragments_checked": 5714,
+  "source_geometry_modified": false,
+  "features_removed": false,
+  "existing_sequence_sha256": "7c17042f6260af5c708013e80a2e808786ef4c37bfdb0382974ed1e03d197e59",
+  "output_sha256": "a70a65b37b0079c5c4f37459cdb537b6720f9215a8a1024494c67477ae68036f",
+  "output_bytes": 9599,
+  "interpretation": "A long-step flag identifies geometry for review; it does not prove a GPS or capture error. City clipping can leave a visible portion shorter than the source step."
+}
