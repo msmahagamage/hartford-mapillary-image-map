@@ -6,3 +6,5 @@
 .line-swatch.sequences{border-color:#742fc4;border-top-width:3px}
 
 .dot.samples{background:#176dc3}.line-swatch.county{border-color:#19395c;border-top-style:dashed}.sampling-note{margin-top:12px}.map-key{bottom:65px}@media(max-width:850px){.map-key{bottom:125px}}
+
+.line-swatch.tiger{border-color:#656d75}

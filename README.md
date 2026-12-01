@@ -79,3 +79,11 @@ The website initially shows the full historical county, with all 52,112 supplied
 These are sampling locations, not confirmed available image locations. No sample-to-image availability matching has been performed. `county_sampling_validation.json` records the source SHA-256, checks and boundary query. All original city image and sequence data files remain unchanged.
 
 County boundary service: https://tigerweb.geo.census.gov/arcgis/rest/services/Census2020/tigerWMS_Census2020/MapServer/82
+
+## County-wide TIGER roads
+
+The **TIGER roads (2026)** switch controls a separate vector layer of US Census Bureau TIGER/Line 2026 All Roads, including road-name labels at close scales. The **Street basemap** switch controls the online background independently. Turn off sampling points and city imagery to inspect the road geometry and click a road for its LINEARID, MTFCC road class and name. Image-year and panoramic filters do not filter reference roads.
+
+Connecticut now distributes county-level TIGER files by nine planning regions. `tools/build_county_roads.py` downloads all nine 2026 road files, clips the roads to the historical Hartford County 09003 polygon used by the sample, and removes exact duplicate parts with matching LINEARID, name, MTFCC and normalized geometry. It preserves all road classes and does not simplify geometry or snap sampling/image points to roads. Empty and point-only boundary intersections are excluded from this line layer. Source ZIPs remain in the ignored build cache. `county_roads_validation.json` records the source URLs, SHA-256 checksums and output counts. This county-wide layer supersedes the city-only road display; the original city road file remains unchanged.
+
+Official source directory: https://www2.census.gov/geo/tiger/TIGER2026/ROADS/

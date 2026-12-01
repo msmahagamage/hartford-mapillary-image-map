@@ -1,0 +1,102 @@
+{
+  "vintage": 2026,
+  "product": "TIGER/Line All Roads",
+  "county_geoid": "09003",
+  "county_boundary_vintage": "2020 Census",
+  "source_regions": 9,
+  "source_features": 94812,
+  "output_line_parts": 18944,
+  "exact_duplicate_parts_removed": 43,
+  "empty_or_point_intersections_excluded": true,
+  "road_classes": {
+    "S1400": 17054,
+    "S1630": 775,
+    "S1200": 540,
+    "S1740": 210,
+    "S1500": 170,
+    "S1100": 75,
+    "S1780": 38,
+    "S1750": 32,
+    "S1640": 29,
+    "S1710": 16,
+    "S1820": 5
+  },
+  "sources": [
+    {
+      "code": "09110",
+      "url": "https://www2.census.gov/geo/tiger/TIGER2026/ROADS/tl_2026_09110_roads.zip",
+      "sha256": "75749bc0bac67fafbda1f60b024eca62dbf1802417f32439cec0decb3c1d5b38",
+      "source_features": 21413,
+      "intersecting_features": 17147,
+      "clipped_line_parts": 17183
+    },
+    {
+      "code": "09120",
+      "url": "https://www2.census.gov/geo/tiger/TIGER2026/ROADS/tl_2026_09120_roads.zip",
+      "sha256": "8195639689b4c031a99dfd6bea9bb2d9db1815a1fcb0fabdb0a0fa4672c098c1",
+      "source_features": 6403,
+      "intersecting_features": 0,
+      "clipped_line_parts": 0
+    },
+    {
+      "code": "09130",
+      "url": "https://www2.census.gov/geo/tiger/TIGER2026/ROADS/tl_2026_09130_roads.zip",
+      "sha256": "029d924ba5a974744768ac7203c6afe5c25efcffc4114094c337b2ba24b1024d",
+      "source_features": 7424,
+      "intersecting_features": 23,
+      "clipped_line_parts": 25
+    },
+    {
+      "code": "09140",
+      "url": "https://www2.census.gov/geo/tiger/TIGER2026/ROADS/tl_2026_09140_roads.zip",
+      "sha256": "a8bbd833d4d7407cb3675e6225a6b7f6b007c3d240a3a14221b9e07c9275c361",
+      "source_features": 10699,
+      "intersecting_features": 1137,
+      "clipped_line_parts": 1147
+    },
+    {
+      "code": "09150",
+      "url": "https://www2.census.gov/geo/tiger/TIGER2026/ROADS/tl_2026_09150_roads.zip",
+      "sha256": "1d2c7696c23c53fb8700cd46cf8bd3ca6e981ea7d10723b5e5ab4758953d3b03",
+      "source_features": 4765,
+      "intersecting_features": 0,
+      "clipped_line_parts": 0
+    },
+    {
+      "code": "09160",
+      "url": "https://www2.census.gov/geo/tiger/TIGER2026/ROADS/tl_2026_09160_roads.zip",
+      "sha256": "b18b492d5097539069fbfd03c1a02f5def036f1b7fb37c44e72d0142ef0d6498",
+      "source_features": 7080,
+      "intersecting_features": 564,
+      "clipped_line_parts": 608
+    },
+    {
+      "code": "09170",
+      "url": "https://www2.census.gov/geo/tiger/TIGER2026/ROADS/tl_2026_09170_roads.zip",
+      "sha256": "db55d83be1461a4347bd5bdb5ab53cf96ab3e2c2d11ea075db5fb77b00b3e492",
+      "source_features": 11642,
+      "intersecting_features": 10,
+      "clipped_line_parts": 19
+    },
+    {
+      "code": "09180",
+      "url": "https://www2.census.gov/geo/tiger/TIGER2026/ROADS/tl_2026_09180_roads.zip",
+      "sha256": "8d909b1df81f5f64a0ff47998c8710bde1408614a9c73324d4fecdca24a9164f",
+      "source_features": 9581,
+      "intersecting_features": 5,
+      "clipped_line_parts": 5
+    },
+    {
+      "code": "09190",
+      "url": "https://www2.census.gov/geo/tiger/TIGER2026/ROADS/tl_2026_09190_roads.zip",
+      "sha256": "65adb05b28fc01261f2b94c23534460b32ccaa1a61565c7d5cdc66d1ae3f9cd3",
+      "source_features": 15805,
+      "intersecting_features": 0,
+      "clipped_line_parts": 0
+    }
+  ],
+  "output_bytes": 10258008,
+  "output_sha256": "4cb2edd56e8e1b62071d33b5474bfced6f03ae40cd9bc2cc9b82c9c28e83ffce",
+  "geometry_simplified": false,
+  "sampling_or_image_data_modified": false
+}
