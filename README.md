@@ -87,3 +87,7 @@ The **TIGER roads (2026)** switch controls a separate vector layer of US Census 
 Connecticut now distributes county-level TIGER files by nine planning regions. `tools/build_county_roads.py` downloads all nine 2026 road files, clips the roads to the historical Hartford County 09003 polygon used by the sample, and removes exact duplicate parts with matching LINEARID, name, MTFCC and normalized geometry. It preserves all road classes and does not simplify geometry or snap sampling/image points to roads. Empty and point-only boundary intersections are excluded from this line layer. Source ZIPs remain in the ignored build cache. `county_roads_validation.json` records the source URLs, SHA-256 checksums and output counts. This county-wide layer supersedes the city-only road display; the original city road file remains unchanged.
 
 Official source directory: https://www2.census.gov/geo/tiger/TIGER2026/ROADS/
+
+## Distance ruler
+
+Select **Ruler**, then click two map locations. The result displays the spherical great-circle distance in metres, calculated with MapLibre's `LngLat.distanceTo` method. It is a straight-line geographic distance, not distance along a road or sequence. Endpoints use the clicked coordinates and are not snapped to nearby features. A third map click begins a new two-point measurement. Select **Ruler** again to disable measurement and clear its endpoints and line. Normal feature inspection resumes when the ruler is off. Double-click zoom is temporarily disabled while measuring and restored to its prior setting afterward.

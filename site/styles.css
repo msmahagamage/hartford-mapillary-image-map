@@ -8,3 +8,5 @@
 .dot.samples{background:#176dc3}.line-swatch.county{border-color:#19395c;border-top-style:dashed}.sampling-note{margin-top:12px}.map-key{bottom:65px}@media(max-width:850px){.map-key{bottom:125px}}
 
 .line-swatch.tiger{border-color:#656d75}
+
+.ruler-button{position:absolute;right:10px;top:100px;z-index:2;border:1px solid #aebbc6;border-radius:5px;background:#fff;color:#193344;box-shadow:0 1px 5px #172f4026;padding:9px 13px;font-size:12px;font-weight:600;min-height:38px}.ruler-button[aria-pressed=true]{background:#193344;color:#fff;border-color:#193344}.ruler-button:disabled{opacity:.5;cursor:wait}.ruler-result{position:absolute;right:10px;top:148px;z-index:2;width:230px;max-width:calc(100% - 24px);padding:12px 14px;background:#fff;border:1px solid #b9c9d4;border-radius:7px;box-shadow:0 2px 8px #172f401a;display:grid;gap:6px}.ruler-result strong{font-size:12px}.ruler-result span{font-size:18px;font-variant-numeric:tabular-nums;font-weight:600;line-height:1.4}.ruler-result small{font-size:11px;color:#617482;line-height:1.45}

@@ -3,6 +3,7 @@
   const el=id=>document.getElementById(id),fmt=n=>Number(n).toLocaleString('en-US');
   const colors={pano:'#008c45',non:'#f03b12',ink:'#243e51'};
   let map,summary,countySummary,sampling,mode='all',year='all',selected=null,nearby=[],ready=false;const lookups=new Map();
+  let rulerEnabled=false,rulerPoints=[],restoreDoubleClickZoom=false;
   const notice=message=>{el('map-notice').hidden=!message;el('map-notice').textContent=message||'';};
   const dateLabel=d=>new Date(Number(d)*86400000).toISOString().slice(0,10);
   const pointFilter=()=>{
@@ -19,6 +20,31 @@
   };
   const matches=image=>(mode==='all'||image.p===(mode==='panoramic'?1:0))&&(year==='all'||dateLabel(image.d).startsWith(year));
   const escapeHTML=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  function drawRuler(){
+    const features=rulerPoints.map(coordinates=>({type:'Feature',properties:{},geometry:{type:'Point',coordinates}}));
+    if(rulerPoints.length===2)features.unshift({type:'Feature',properties:{},geometry:{type:'LineString',coordinates:rulerPoints}});
+    map.getSource('ruler').setData({type:'FeatureCollection',features});
+  }
+  function toggleRuler(){
+    if(!ready)return;
+    rulerEnabled=!rulerEnabled;rulerPoints=[];drawRuler();
+    const button=el('ruler-toggle');button.setAttribute('aria-pressed',String(rulerEnabled));
+    button.title=rulerEnabled?'Turn off ruler and clear measurement':'Measure distance between two locations';
+    el('ruler-result').hidden=!rulerEnabled;el('ruler-distance').textContent='Click the first location.';
+    if(rulerEnabled){restoreDoubleClickZoom=map.doubleClickZoom.isEnabled();map.doubleClickZoom.disable();document.querySelectorAll('.maplibregl-popup-close-button').forEach(b=>b.click());}
+    else if(restoreDoubleClickZoom)map.doubleClickZoom.enable();
+    map.getCanvas().style.cursor=rulerEnabled?'crosshair':'';
+  }
+  function measureAt(lngLat){
+    if(rulerPoints.length===2)rulerPoints=[];
+    rulerPoints.push([lngLat.lng,lngLat.lat]);drawRuler();
+    if(rulerPoints.length===1)el('ruler-distance').textContent='Click the second location.';
+    else{
+      const metres=new maplibregl.LngLat(...rulerPoints[0]).distanceTo(new maplibregl.LngLat(...rulerPoints[1]));
+      el('ruler-distance').textContent=metres.toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1})+' m';
+    }
+  }
 
   function updateZoomLabel(){
     const points=el('toggle-points').checked,lines=el('toggle-sequences').checked;
@@ -109,7 +135,7 @@
     el('sample-count').textContent=fmt(sampling.length);el('sample-review-count').textContent=fmt(countySummary.outside_boundary);
     const roadsWidth=['interpolate',['linear'],['zoom'],8,.35,11,.65,14,1.5,17,2.7,20,5];
     map=new maplibregl.Map({container:'map',bounds:[[countySummary.bounds[0],countySummary.bounds[1]],[countySummary.bounds[2],countySummary.bounds[3]]],fitBoundsOptions:{padding:45},minZoom:8,maxZoom:21,attributionControl:false,style:{version:8,glyphs:new URL('fonts/',location.href).href+'{fontstack}/{range}.pbf',sources:{
-      county:{type:'geojson',data:'data/county-sampling/county.geojson',attribution:'County boundary: US Census Bureau, 2020 · Sampling locations: supplied county file'},samples:{type:'geojson',data:{type:'FeatureCollection',features:sampleFeatures},cluster:false,tolerance:0,maxzoom:20},'county-streets':{type:'raster',tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}'],tileSize:256,maxzoom:18,attribution:'County street context: © Esri, HERE, Garmin and the GIS community'},city:{type:'geojson',data:'data/boundary.geojson'},roads:{type:'geojson',data:'data/county-sampling/tiger-roads.geojson',tolerance:0,attribution:'Road geometry: US Census Bureau TIGER/Line 2026 All Roads'},water:{type:'geojson',data:'data/water.geojson'},sequences:{type:'geojson',data:'data/sequences.geojson',tolerance:0},images:{type:'vector',tiles:[new URL('data/tiles/{z}/{x}/{y}.pbf',location.href).href.replaceAll('%7B','{').replaceAll('%7D','}')],minzoom:10,maxzoom:16,bounds:summary.bounds,attribution:'Image metadata: <a href="https://www.mapillary.com/" target="_blank" rel="noopener">Mapillary</a> · Reference map: <a href="https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html" target="_blank" rel="noopener">US Census Bureau</a>'},'selected-image':{type:'geojson',data:{type:'FeatureCollection',features:[]}}},layers:[
+      ruler:{type:'geojson',data:{type:'FeatureCollection',features:[]}},county:{type:'geojson',data:'data/county-sampling/county.geojson',attribution:'County boundary: US Census Bureau, 2020 · Sampling locations: supplied county file'},samples:{type:'geojson',data:{type:'FeatureCollection',features:sampleFeatures},cluster:false,tolerance:0,maxzoom:20},'county-streets':{type:'raster',tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}'],tileSize:256,maxzoom:18,attribution:'County street context: © Esri, HERE, Garmin and the GIS community'},city:{type:'geojson',data:'data/boundary.geojson'},roads:{type:'geojson',data:'data/county-sampling/tiger-roads.geojson',tolerance:0,attribution:'Road geometry: US Census Bureau TIGER/Line 2026 All Roads'},water:{type:'geojson',data:'data/water.geojson'},sequences:{type:'geojson',data:'data/sequences.geojson',tolerance:0},images:{type:'vector',tiles:[new URL('data/tiles/{z}/{x}/{y}.pbf',location.href).href.replaceAll('%7B','{').replaceAll('%7D','}')],minzoom:10,maxzoom:16,bounds:summary.bounds,attribution:'Image metadata: <a href="https://www.mapillary.com/" target="_blank" rel="noopener">Mapillary</a> · Reference map: <a href="https://www.census.gov/geographies/mapping-files/time-series/geo/tiger-line-file.html" target="_blank" rel="noopener">US Census Bureau</a>'},'selected-image':{type:'geojson',data:{type:'FeatureCollection',features:[]}}},layers:[
       {id:'background',type:'background',paint:{'background-color':'#edf2f2'}},
       {id:'county-street-context',type:'raster',source:'county-streets'},
       {id:'county-boundary',type:'line',source:'county',paint:{'line-color':'#19395c','line-width':2,'line-dasharray':[3,1.5]}},
@@ -121,13 +147,16 @@
       {id:'sequence-lines',type:'line',source:'sequences',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#742fc4','line-opacity':.85,'line-width':['interpolate',['linear'],['zoom'],10,1,13,1.4,16,2.5,19,4]}},
       {id:'image-points',type:'circle',source:'images','source-layer':'images',paint:{'circle-color':['match',['get','p'],1,colors.pano,0,colors.non,'#788993'],'circle-radius':['interpolate',['linear'],['zoom'],10,1.1,13,1.7,16,2.7,18,4,21,6],'circle-opacity':1,'circle-stroke-color':'#fff','circle-stroke-width':['interpolate',['linear'],['zoom'],13,0,16,.25,18,.5]}},
       {id:'county-samples',type:'circle',source:'samples',paint:{'circle-color':['case',['get','boundary_review'],'#e6a017','#176dc3'],'circle-radius':['interpolate',['linear'],['zoom'],8,1.5,11,2.1,14,3.3,18,5.5],'circle-opacity':1,'circle-stroke-color':'#fff','circle-stroke-width':['interpolate',['linear'],['zoom'],8,0,14,.6,18,1]}},
-      {id:'selection-ring',type:'circle',source:'selected-image',paint:{'circle-radius':9,'circle-color':'rgba(255,255,255,.15)','circle-stroke-color':'#1c4d88','circle-stroke-width':3}}
+      {id:'selection-ring',type:'circle',source:'selected-image',paint:{'circle-radius':9,'circle-color':'rgba(255,255,255,.15)','circle-stroke-color':'#1c4d88','circle-stroke-width':3}},
+      {id:'ruler-line',type:'line',source:'ruler',filter:['==',['geometry-type'],'LineString'],paint:{'line-color':'#192b3c','line-width':2.5,'line-dasharray':[3,2]}},
+      {id:'ruler-endpoints',type:'circle',source:'ruler',filter:['==',['geometry-type'],'Point'],paint:{'circle-radius':6,'circle-color':'#fff','circle-stroke-color':'#192b3c','circle-stroke-width':2.5}}
     ]}});
     map.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');map.addControl(new maplibregl.ScaleControl({unit:'metric'}),'bottom-right');map.addControl(new maplibregl.AttributionControl({compact:false}),'bottom-right');
     new ResizeObserver(()=>map.resize()).observe(el('map'));
     map.on('error',event=>{console.error(event.error);notice('A map layer could not load. Refresh this page to retry.');});
-    map.on('load',()=>{ready=true;setMode(mode);map.fitBounds([[countySummary.bounds[0],countySummary.bounds[1]],[countySummary.bounds[2],countySummary.bounds[3]]],{padding:45,duration:0});updateZoomLabel();notice('');const id=new URL(location.href).searchParams.get('image');if(id&&/^\d{5,24}$/.test(id))lookupImage(id).then(image=>{if(image)selectImage(image,{move:true,share:false});}).catch(()=>{});});
-    map.on('zoomend',updateZoomLabel);map.on('click',event=>pickAt(event.point));map.on('mousemove',event=>{if(!ready)return;const hits=map.queryRenderedFeatures(event.point,{layers:['image-points','sequence-lines','county-samples']});map.getCanvas().style.cursor=hits.length?'pointer':'';});
+    map.on('load',()=>{ready=true;el('ruler-toggle').disabled=false;setMode(mode);map.fitBounds([[countySummary.bounds[0],countySummary.bounds[1]],[countySummary.bounds[2],countySummary.bounds[3]]],{padding:45,duration:0});updateZoomLabel();notice('');const id=new URL(location.href).searchParams.get('image');if(id&&/^\d{5,24}$/.test(id))lookupImage(id).then(image=>{if(image)selectImage(image,{move:true,share:false});}).catch(()=>{});});
+    map.on('zoomend',updateZoomLabel);map.on('click',event=>{if(!ready)return;if(rulerEnabled){measureAt(event.lngLat);return;}pickAt(event.point);});map.on('mousemove',event=>{if(!ready)return;if(rulerEnabled){map.getCanvas().style.cursor='crosshair';return;}const hits=map.queryRenderedFeatures(event.point,{layers:['image-points','sequence-lines','county-samples']});map.getCanvas().style.cursor=hits.length?'pointer':'';});
+    el('ruler-toggle').addEventListener('click',toggleRuler);
     el('year-filter').addEventListener('change',()=>setYear(el('year-filter').value));
     document.querySelectorAll('[data-mode]').forEach(button=>button.addEventListener('click',()=>setMode(button.dataset.mode)));
     el('toggle-points').addEventListener('change',()=>{map.setLayoutProperty('image-points','visibility',el('toggle-points').checked?'visible':'none');if(!el('toggle-points').checked)clearSelection();updateZoomLabel();});
