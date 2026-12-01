@@ -19,3 +19,5 @@
 @media(max-width:850px){.map-key{left:auto;right:10px;bottom:85px;gap:4px;padding:8px 10px;font-size:10px}}
 
 .ruler-button,.ruler-result{right:auto;left:10px}
+
+.line-swatch.buffer{border-color:#6d7e80;border-top-style:dotted}

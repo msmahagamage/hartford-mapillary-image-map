@@ -1,0 +1,13 @@
+{
+  "buffer_m": 1000,
+  "projected_crs": "EPSG:26956",
+  "input_road_features": 18944,
+  "clipped_road_features": 1756,
+  "bounds": [
+    -72.73022764372698,
+    41.71462938557194,
+    -72.63051628449105,
+    41.81657129676558
+  ],
+  "roads_within_buffer": true
+}
