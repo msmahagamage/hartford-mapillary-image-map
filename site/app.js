@@ -46,12 +46,6 @@
     }
   }
 
-  function updateZoomLabel(){
-    const points=el('toggle-points').checked,lines=el('toggle-sequences').checked;
-    if(el('toggle-samples').checked){el('map-scale-mode').textContent='County samples & city imagery';el('map-scale-mode').nextElementSibling.textContent='Select a sample, image point, or sequence line';return;}
-    el('map-scale-mode').textContent=points?(lines?'Image locations & sequence lines':'Individual image locations'):(lines?'Sequence lines':'Reference map');
-    el('map-scale-mode').nextElementSibling.textContent=points?(lines?'Select a point or line to view its details':'Select a point to view its details'):(lines?'Select a line to view its details':'Explore Hartford roads and boundary');
-  }
   function setMode(value){
     mode=value;
     document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
@@ -154,17 +148,17 @@
     map.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');map.addControl(new maplibregl.ScaleControl({unit:'metric'}),'bottom-right');map.addControl(new maplibregl.AttributionControl({compact:false}),'bottom-right');
     new ResizeObserver(()=>map.resize()).observe(el('map'));
     map.on('error',event=>{console.error(event.error);notice('A map layer could not load. Refresh this page to retry.');});
-    map.on('load',()=>{ready=true;el('ruler-toggle').disabled=false;setMode(mode);map.fitBounds([[countySummary.bounds[0],countySummary.bounds[1]],[countySummary.bounds[2],countySummary.bounds[3]]],{padding:45,duration:0});updateZoomLabel();notice('');const id=new URL(location.href).searchParams.get('image');if(id&&/^\d{5,24}$/.test(id))lookupImage(id).then(image=>{if(image)selectImage(image,{move:true,share:false});}).catch(()=>{});});
-    map.on('zoomend',updateZoomLabel);map.on('click',event=>{if(!ready)return;if(rulerEnabled){measureAt(event.lngLat);return;}pickAt(event.point);});map.on('mousemove',event=>{if(!ready)return;if(rulerEnabled){map.getCanvas().style.cursor='crosshair';return;}const hits=map.queryRenderedFeatures(event.point,{layers:['image-points','sequence-lines','county-samples']});map.getCanvas().style.cursor=hits.length?'pointer':'';});
+    map.on('load',()=>{ready=true;el('ruler-toggle').disabled=false;setMode(mode);map.fitBounds([[countySummary.bounds[0],countySummary.bounds[1]],[countySummary.bounds[2],countySummary.bounds[3]]],{padding:45,duration:0});notice('');const id=new URL(location.href).searchParams.get('image');if(id&&/^\d{5,24}$/.test(id))lookupImage(id).then(image=>{if(image)selectImage(image,{move:true,share:false});}).catch(()=>{});});
+    map.on('click',event=>{if(!ready)return;if(rulerEnabled){measureAt(event.lngLat);return;}pickAt(event.point);});map.on('mousemove',event=>{if(!ready)return;if(rulerEnabled){map.getCanvas().style.cursor='crosshair';return;}const hits=map.queryRenderedFeatures(event.point,{layers:['image-points','sequence-lines','county-samples']});map.getCanvas().style.cursor=hits.length?'pointer':'';});
     el('ruler-toggle').addEventListener('click',toggleRuler);
     el('year-filter').addEventListener('change',()=>setYear(el('year-filter').value));
     document.querySelectorAll('[data-mode]').forEach(button=>button.addEventListener('click',()=>setMode(button.dataset.mode)));
-    el('toggle-points').addEventListener('change',()=>{map.setLayoutProperty('image-points','visibility',el('toggle-points').checked?'visible':'none');if(!el('toggle-points').checked)clearSelection();updateZoomLabel();});
-    el('toggle-sequences').addEventListener('change',()=>{map.setLayoutProperty('sequence-lines','visibility',el('toggle-sequences').checked?'visible':'none');updateZoomLabel();});
+    el('toggle-points').addEventListener('change',()=>{map.setLayoutProperty('image-points','visibility',el('toggle-points').checked?'visible':'none');if(!el('toggle-points').checked)clearSelection();});
+    el('toggle-sequences').addEventListener('change',()=>{map.setLayoutProperty('sequence-lines','visibility',el('toggle-sequences').checked?'visible':'none');});
     el('toggle-roads').addEventListener('change',()=>['county-street-context'].forEach(id=>map.setLayoutProperty(id,'visibility',el('toggle-roads').checked?'visible':'none')));
     el('toggle-tiger').addEventListener('change',()=>['road-lines','road-labels'].forEach(id=>map.setLayoutProperty(id,'visibility',el('toggle-tiger').checked?'visible':'none')));
     el('toggle-boundary').addEventListener('change',()=>map.setLayoutProperty('city-boundary','visibility',el('toggle-boundary').checked?'visible':'none'));
-    el('toggle-samples').addEventListener('change',()=>{map.setLayoutProperty('county-samples','visibility',el('toggle-samples').checked?'visible':'none');updateZoomLabel();});
+    el('toggle-samples').addEventListener('change',()=>{map.setLayoutProperty('county-samples','visibility',el('toggle-samples').checked?'visible':'none');});
     el('sample-review').addEventListener('change',()=>map.setFilter('county-samples',el('sample-review').checked?['==',['get','boundary_review'],true]:null));
     el('toggle-county').addEventListener('change',()=>map.setLayoutProperty('county-boundary','visibility',el('toggle-county').checked?'visible':'none'));
     el('fit-county').addEventListener('click',()=>map.fitBounds([[countySummary.bounds[0],countySummary.bounds[1]],[countySummary.bounds[2],countySummary.bounds[3]]],{padding:45}));
