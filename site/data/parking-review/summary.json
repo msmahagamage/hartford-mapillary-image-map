@@ -1,0 +1,44 @@
+{
+  "created_utc": "2026-12-01T22:26:28.650295+00:00",
+  "osm_snapshot": {
+    "endpoint": "https://overpass-api.de/api/interpreter",
+    "query": "[out:json][timeout:120];(way[\"highway\"](41.72137984822732,-72.72120316483947,41.80981882616363,-72.6395310662361);nwr[\"amenity\"=\"parking\"](41.72137984822732,-72.72120316483947,41.80981882616363,-72.6395310662361););out body geom;",
+    "retrieved_utc": "2026-12-01T21:37:09.623587+00:00",
+    "osm_timestamp": "2026-12-01T21:35:28Z",
+    "sha256": "5d8c2e4ab51a7025c9eb720d929486afc2956385821c1769156c93535e0006b7",
+    "attribution": "\u00a9 OpenStreetMap contributors; ODbL; https://www.openstreetmap.org/copyright"
+  },
+  "road_buffer_m": 10,
+  "study_area": "Hartford city",
+  "categories": {
+    "1": "Parking areas and parking aisles",
+    "2": "Driveways",
+    "4": "Other service/restricted access roads (optional review)"
+  },
+  "image_count": 595098,
+  "flagged_point_records": 81895,
+  "point_flag_schema": [
+    "image_id",
+    "category_bitmask",
+    "panorama_status",
+    "capture_day_since_1970"
+  ],
+  "context_features": 2594,
+  "line_components_before": 10346,
+  "line_parts_after": 35976,
+  "line_length_by_flags_m": {
+    "0": 3111250.32135655,
+    "3": 5380.927009209438,
+    "2": 182295.5122937575,
+    "4": 161145.60459023665,
+    "6": 11363.355452732494,
+    "7": 293.53501699980643,
+    "5": 4989.353501298702,
+    "1": 83859.30272805438
+  },
+  "line_length_before_m": 3560577.91194883,
+  "source_sequence_sha256": "7c17042f6260af5c708013e80a2e808786ef4c37bfdb0382974ed1e03d197e59",
+  "original_data_changed": false,
+  "source_images_sha256": "3dd820930b307334803ca81221a1126f9782e0e77239f7dfd4a854c855f6b935",
+  "method": "Geographic overlap with mapped parking polygons or 10 m access-road buffers; proposed exclusion for visual review, not validated parking classification. Public parks are not included. Line portions are split spatially; whole sequences are not deleted. Current OSM context may differ from historical imagery."
+}

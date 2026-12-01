@@ -1,0 +1,16 @@
+{
+  "validation_passed": true,
+  "total_images": 595098,
+  "default_candidate_images": 51802,
+  "all_category_candidate_images": 81895,
+  "line_length_balance_difference_m": -2.1141022443771362e-07,
+  "public_parks_included": false,
+  "original_sequence_file_unchanged": true,
+  "checks": [
+    "unique candidate IDs",
+    "category membership",
+    "all mask partitions conserve image counts",
+    "line partition conserves projected length",
+    "original sequence fingerprint unchanged"
+  ]
+}

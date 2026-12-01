@@ -1,0 +1,5 @@
+osm_id,reason
+node/315180755,Parking feature has no valid polygon (e.g. point-only feature or incomplete ring); not used as area evidence
+node/9111912770,Parking feature has no valid polygon (e.g. point-only feature or incomplete ring); not used as area evidence
+node/9955169029,Parking feature has no valid polygon (e.g. point-only feature or incomplete ring); not used as area evidence
+node/11507813627,Parking feature has no valid polygon (e.g. point-only feature or incomplete ring); not used as area evidence

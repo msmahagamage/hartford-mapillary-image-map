@@ -1,8 +1,11 @@
 # Hartford Image Atlas
 
-A public web map combining supplied sampling locations across **historical Hartford County, Connecticut**, with the existing Mapillary image and sequence layers for **Hartford city**.
+Public Hartford web maps in one repository:
 
-**Website:** https://msmahagamage.github.io/hartford-mapillary-image-map/
+- **Main image map:** https://msmahagamage.github.io/hartford-mapillary-image-map/
+- **Parking and access review:** https://msmahagamage.github.io/hartford-mapillary-image-map/parking-review.html
+
+The main map preserves the city image locations and sequence geometry. The review map adds OSM parking/access context, all/candidate/remaining comparison modes, capture-year/type filters, area-by-area navigation, local review notes and JSON export. Sampling points are not displayed. Public parks are not part of the parking screen.
 
 ## What the map includes
 
@@ -10,7 +13,7 @@ A public web map combining supplied sampling locations across **historical Hartf
 - Clickable locations, UTC capture dates, and links to Mapillary.
 - Individual image locations at all zoom levels, with combined capture-year and panoramic/nonpanoramic filters.
 - Purple sequence lines clipped to Hartford city, with separate switches for image points and sequence lines. Year and image-type filters apply to both layers. Click a line to inspect its sequence ID and sequence capture date.
-- A reference base map of Census roads, street names, water, and the Hartford city boundary.
+- An Esri street basemap with TIGER road geometry and the Hartford city boundary.
 - Controls for roads and the city outline, plus shareable links to selected image IDs.
 
 The study window is **January 1, 2014, through November 20, 2026, inclusive UTC**. This is Hartford city, not Greater Hartford.
@@ -101,3 +104,11 @@ The **Highlight steps ≥1 km** switch draws red overlays on individual straight
 Use **Next** and **Previous** below the long-step switch to review matching source steps one at a time. The map zooms to each visible city portion, adds a yellow outline, and displays the source length, sequence date, and sequence ID. Navigation follows the current year and image-type filters, stops at each end, and counts each source step once even if clipping splits it. Selecting Next enables highlights; switching highlights off clears the review selection.
 
 The current map omits the county sampling-point layer and its controls. The Esri street basemap remains visible inside and outside the city; the opaque city fill and water overlay are omitted. Panoramic locations use green, nonpanoramic locations use red, and long steps use black (yellow outline for the step under review). The map legend is vertical in the bottom-right corner. Source sampling files remain archived in the repository.
+
+## Parking and access review method
+
+The review map uses mapped OSM parking polygons and 10 m buffers around parking aisles and driveways. Generic service/restricted access roads are an optional category, disabled by default. Candidate points receive an amber outline; candidate line portions are amber. Categories can overlap. The map reuses the original image vector tiles and stores only review flags for affected image IDs. It preserves individual points, has no clustering, and includes every Hartford image ID in the original map.
+
+The geographic screen is intentionally broader than Notebook 04's distance-competition classification. Nearby street imagery can be flagged, so inspect the examples before adopting exclusions. Current OSM data may differ from historical imagery. Areas are ordered by their all-year candidate image count; year/type filters change the global comparison counts, not that ordering. Only line portions overlapping a selected review region are hidden in the remaining-data preview. Neither preview modes nor local review notes modify source data. Browser notes are local and must be exported to share; they are not synchronized through GitHub.
+
+Rebuild: `python tools/build_parking_review.py` (requires the sibling Hartford Python helper and cached OSM snapshot). Provenance and source fingerprints are in `site/data/parking-review/summary.json`. The script verifies length conservation across line partitions and preserves the original sequence-file fingerprint. OSM context and resulting review flags are derived from **© OpenStreetMap contributors**, licensed under the **ODbL**: https://www.openstreetmap.org/copyright . Source issues are recorded in `qa/parking_review_osm_geometry_issues.csv`.
