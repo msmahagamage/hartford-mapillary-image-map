@@ -1,0 +1,10 @@
+{
+  "city_samples": 2655,
+  "provided_gsv_file_candidates": 44800,
+  "gsv_within_50m": 2550,
+  "gsv_missing_within_50m": 105,
+  "coordinate_coincidences": 2548,
+  "nearest_gsv_verified_all_samples": true,
+  "mapillary_selections_unchanged": true,
+  "no_panorama_ids_or_dates_invented": true
+}
