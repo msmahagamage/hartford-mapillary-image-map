@@ -1,0 +1,16 @@
+{
+  "sample_id": "c86125424334",
+  "traces": 100,
+  "images": 1170,
+  "csv_roundtrip_preserves_ids": true,
+  "csv_quotes_newlines_preserved": true,
+  "validator_accepts_export": true,
+  "notebook_syntax_valid": true,
+  "javascript_syntax_valid": true,
+  "model_choices_hidden_by_default": true,
+  "no_human_labels_published": true,
+  "browser_csv_restore_passed": true,
+  "draft_navigation_passed": true,
+  "frozen_network_ids_verified": true,
+  "startup_controls_disabled_until_ready": true
+}

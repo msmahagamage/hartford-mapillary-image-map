@@ -132,3 +132,19 @@ Model provenance and parameters are in `site/data/hmm-review/manifest.json`. The
 The comparison map lets users select a sequence and step through identical image IDs in both panels. Click original or snapped points, or use the prominent **Open original Mapillary image** button, to inspect the actual street-view imagery. Filters expose positions more than 10 m apart, OSM-only or TIGER-only estimates, neither-estimate cases, and nearby paired positions. Nearby positions do not prove the same road, and differing positions can reflect alignment differences. Review notes stay in the browser until exported.
 
 The same six-candidate cap affects the denser OSM network more often; truncation counts are displayed. Model match/review counts, smaller snapping distances and spatial agreement are not validated accuracy. Use stratified visual validation and assess candidate-cap sensitivity before choosing a network. Complete edge highlights represent model assignments, not complete image coverage along those edges. OSM-derived context/data: © OpenStreetMap contributors, ODbL, https://www.openstreetmap.org/copyright .
+
+
+## Hartford reference-review pilot
+
+[Open the candidate review map](https://msmahagamage.github.io/hartford-mapillary-image-map/reference-review.html).
+
+The pilot contains 100 traces and 1,170 image observations: 60 sequence-uniform random traces and 40 deliberately selected difficult traces. Each original sequence appears once. Traces shorter than five images are outside this pilot. The random sample is not a simple random sample of all Hartford images; report random and challenge results separately. The frozen sample assigns original sequences to tuning/test groups (70/30 within each sample group). No optimization has run.
+
+- [05_select_hartford_reference_candidates.ipynb](notebooks/05_select_hartford_reference_candidates.ipynb): self-contained candidate selection, CSV export and embedded web-map generation.
+- [06_validate_hartford_reference_reviews.ipynb](notebooks/06_validate_hartford_reference_reviews.ipynb): validates downloaded review CSV and exports tuning/test reference labels. Set its CSV path after your review.
+
+Open the original Mapillary imagery, identify the physical road, select the reference edge separately for TIGER and OSM, then save. Candidate lists show up to 20 nearest edges within 60 m; this is a review pool, not a new HMM configuration. Other edges can be selected directly on the map. No candidate or HMM estimate is automatically declared correct. Model choices are hidden by default; revealing them is recorded. Missing, off-network and uncertain cases remain explicit.
+
+Use **Download review CSV** after each session. Reviews stay in local browser storage and downloaded CSV files; the public website does not upload review decisions. The page can restore its own CSV export. CSV has one row per sampled image, two network reference decisions and edge IDs, original coordinates, timestamps, imagery-check flag, reviewer code, notes, and review time. Import identifiers as Text in spreadsheet software. Keep test labels out of parameter search.
+
+Published machine-generated inputs: [selected image CSV](site/data/reference-review/review_candidates.csv), [road candidate CSV](site/data/reference-review/road_candidates.csv). Human labels are not published. Existing maps and image coordinates are preserved.
