@@ -3,6 +3,7 @@
 Public Hartford web maps in one repository:
 
 - **Main image map:** https://msmahagamage.github.io/hartford-mapillary-image-map/
+- **TIGER vs OSM comparison:** https://msmahagamage.github.io/hartford-mapillary-image-map/hmm-comparison.html
 - **HMM road-matching review:** https://msmahagamage.github.io/hartford-mapillary-image-map/hmm-review.html
 - **Deprecated parking-overlap experiment:** `parking-review.html` (not suitable for exclusion decisions).
 
@@ -123,3 +124,11 @@ The model uses TIGER/Line 2026 All Lines (09110) junction IDs, a 3 km routing ma
 The map covers all selected image observations and loads one contributor/sequence group at a time. Next/Previous controls review sequences or individual image IDs. Filters expose model-matched, review, unmatched, and HMM-versus-closest-road cases. Original and snapped coordinates remain separate. Blue edges indicate assignments, not full-length coverage. Gray connectors indicate snapping displacement, not travel paths. The original map and original datasets remain available. No parking polygon exclusion is applied. Browser review notes remain local unless exported.
 
 Model provenance and parameters are in `site/data/hmm-review/manifest.json`. The review dataset is exported from a full Hartford run, not a random image sample. The network is not a replacement for a separately defined TIGER completeness denominator. Validate a stratified sample and assess parameter sensitivity before manuscript use. The abandoned parking-overlap preview is retained only as a deprecated experiment; it should not inform removal decisions.
+
+## TIGER versus OSM comparison
+
+[notebooks/04_compare_hmm_tiger_osm.ipynb](notebooks/04_compare_hmm_tiger_osm.ipynb) contains all Python calculations and the complete synchronized comparison-page template. It reruns both graphs on identical Hartford observations and settings, preserving original coordinates and the completeness-denominator choice. TIGER uses 2026 All Lines junctions. OSM uses shared-node topology and a cached, fingerprinted Overpass motor-road snapshot, including service/access roads. No parking polygons are used. Both graphs use undirected routing and do not enforce one-way or turn restrictions.
+
+The comparison map lets users select a sequence and step through identical image IDs in both panels. Click original or snapped points, or use the prominent **Open original Mapillary image** button, to inspect the actual street-view imagery. Filters expose positions more than 10 m apart, OSM-only or TIGER-only estimates, neither-estimate cases, and nearby paired positions. Nearby positions do not prove the same road, and differing positions can reflect alignment differences. Review notes stay in the browser until exported.
+
+The same six-candidate cap affects the denser OSM network more often; truncation counts are displayed. Model match/review counts, smaller snapping distances and spatial agreement are not validated accuracy. Use stratified visual validation and assess candidate-cap sensitivity before choosing a network. Complete edge highlights represent model assignments, not complete image coverage along those edges. OSM-derived context/data: © OpenStreetMap contributors, ODbL, https://www.openstreetmap.org/copyright .

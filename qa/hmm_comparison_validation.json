@@ -1,0 +1,47 @@
+{
+  "validation_passed": true,
+  "images": 595098,
+  "same_settings": true,
+  "tiger_matches_reproduce_existing_run": true,
+  "original_coordinates_preserved": true,
+  "comparison_counts": {
+    "positions_within_10m": 552764,
+    "positions_over_10m": 27040,
+    "OSM_only_estimate": 8381,
+    "neither_estimate": 5778,
+    "TIGER_only_estimate": 1135
+  },
+  "metrics": [
+    {
+      "network": "TIGER",
+      "images": 595098,
+      "snapped_estimates": 580939,
+      "matched_provisional": 341388,
+      "needs_review": 239551,
+      "unmatched": 14159,
+      "no_candidate": 11738,
+      "candidate_truncated": 108960,
+      "median_snap_m": 3.532827854156494,
+      "p95_snap_m": 11.373345851898184
+    },
+    {
+      "network": "OSM",
+      "images": 595098,
+      "snapped_estimates": 588185,
+      "matched_provisional": 271054,
+      "needs_review": 317131,
+      "unmatched": 6913,
+      "no_candidate": 3772,
+      "candidate_truncated": 204849,
+      "median_snap_m": 2.8483030796051025,
+      "p95_snap_m": 9.19857273101806
+    }
+  ],
+  "no_accuracy_winner_claimed": true,
+  "completeness_denominator_changed": false,
+  "web_export_verified": true,
+  "exported_sequences": 3512,
+  "all_exported_image_ids_unique": true,
+  "all_paired_rows_have_22_fields": true,
+  "unmatched_coordinates_remain_null": true
+}
