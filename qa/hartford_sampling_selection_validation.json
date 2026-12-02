@@ -1,0 +1,13 @@
+{
+  "city_samples": 2655,
+  "mapillary_within_50m": 1872,
+  "missing_within_50m": 783,
+  "gsv_panorama_queries_pending": 2655,
+  "closest_distance_verified_all": true,
+  "newest_and_tie_policy_verified_20_cases": true,
+  "tiger_only_review_csv_validated": true,
+  "no_osm_in_active_review": true,
+  "original_image_coordinates_used": true,
+  "notebook_syntax_valid": true,
+  "google_requests_made": false
+}

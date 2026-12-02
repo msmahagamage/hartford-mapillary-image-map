@@ -134,17 +134,24 @@ The comparison map lets users select a sequence and step through identical image
 The same six-candidate cap affects the denser OSM network more often; truncation counts are displayed. Model match/review counts, smaller snapping distances and spatial agreement are not validated accuracy. Use stratified visual validation and assess candidate-cap sensitivity before choosing a network. Complete edge highlights represent model assignments, not complete image coverage along those edges. OSM-derived context/data: © OpenStreetMap contributors, ODbL, https://www.openstreetmap.org/copyright .
 
 
-## Hartford reference-review pilot
+## Hartford TIGER HMM review
 
-[Open the candidate review map](https://msmahagamage.github.io/hartford-mapillary-image-map/reference-review.html).
+[Open the TIGER-only review](https://msmahagamage.github.io/hartford-mapillary-image-map/reference-review.html). The active pilot now uses notebook 03's TIGER HMM exclusively; OSM is not used in selection, the review map, or its CSV. It contains 100 traces and 1,155 review images: 60 sequence-uniform random traces and 40 difficult TIGER HMM cases. Each original sequence appears once, and short traces are outside this pilot. Random/challenge groups and tuning/test groups remain separate. HMM estimates are initially visible; reviewing them is recorded.
 
-The pilot contains 100 traces and 1,170 image observations: 60 sequence-uniform random traces and 40 deliberately selected difficult traces. Each original sequence appears once. Traces shorter than five images are outside this pilot. The random sample is not a simple random sample of all Hartford images; report random and challenge results separately. The frozen sample assigns original sequences to tuning/test groups (70/30 within each sample group). No optimization has run.
+- [05_select_hartford_reference_candidates.ipynb](notebooks/05_select_hartford_reference_candidates.ipynb): select TIGER HMM review examples and export the self-contained webpage.
+- [06_validate_hartford_reference_reviews.ipynb](notebooks/06_validate_hartford_reference_reviews.ipynb): validate the downloaded TIGER-only review CSV.
 
-- [05_select_hartford_reference_candidates.ipynb](notebooks/05_select_hartford_reference_candidates.ipynb): self-contained candidate selection, CSV export and embedded web-map generation.
-- [06_validate_hartford_reference_reviews.ipynb](notebooks/06_validate_hartford_reference_reviews.ipynb): validates downloaded review CSV and exports tuning/test reference labels. Set its CSV path after your review.
+Click an original Mapillary image link, review the TIGER assignment, select a reference road if known, then save. Download review CSV after each session. Reviews stay in browser storage and downloaded files; they are not uploaded. A new sample ID keeps previous comparison reviews separate. Candidate lists are a review aid, not automatically correct road assignments.
 
-Open the original Mapillary imagery, identify the physical road, select the reference edge separately for TIGER and OSM, then save. Candidate lists show up to 20 nearest edges within 60 m; this is a review pool, not a new HMM configuration. Other edges can be selected directly on the map. No candidate or HMM estimate is automatically declared correct. Model choices are hidden by default; revealing them is recorded. Missing, off-network and uncertain cases remain explicit.
+## Hartford city sampling: GSV and Mapillary
 
-Use **Download review CSV** after each session. Reviews stay in local browser storage and downloaded CSV files; the public website does not upload review decisions. The page can restore its own CSV export. CSV has one row per sampled image, two network reference decisions and edge IDs, original coordinates, timestamps, imagery-check flag, reviewer code, notes, and review time. Import identifiers as Text in spreadsheet software. Keep test labels out of parameter search.
+[Open the side-by-side sampling map](https://msmahagamage.github.io/hartford-mapillary-image-map/sampling-comparison.html).
 
-Published machine-generated inputs: [selected image CSV](site/data/reference-review/review_candidates.csv), [road candidate CSV](site/data/reference-review/road_candidates.csv). Human labels are not published. Existing maps and image coordinates are preserved.
+1. [07_select_hartford_sample_images.ipynb](notebooks/07_select_hartford_sample_images.ipynb) clips the county sample to Hartford city and selects Mapillary IDs. Default: minimum distance within 50 m, newest capture for distance ties within 0.001 m. A separate newest-within-radius alternative is retained. Original coordinates are used; existing TIGER HMM attributes are joined for review, and proximity does not prove road coverage.
+2. [08_build_hartford_sampling_comparison_map.ipynb](notebooks/08_build_hartford_sampling_comparison_map.ipynb) exports synchronized maps and CSV downloads. Image points are colored by sample-to-image distance.
+
+Current snapshot: 2,655 city sampling points, 1,872 with a Mapillary candidate within 50 m. This is proximity availability in the downloaded city archive, not a completeness estimate. Boundary samples require care because the image archive is clipped to the city.
+
+The supplied GSV availability/date flags appear at sampling coordinates in the left map. Actual GSV panorama locations require collected metadata. At export, all 2,655 city metadata queries were pending and no panorama ID was fabricated. Notebook 07 includes optional official Street View metadata collection, disabled by default. Enable its RUN_GSV_METADATA flag and enter a key at the hidden prompt to collect, then rerun 07 and 08. One metadata query does not enumerate historical imagery or guarantee the newest panorama. API keys are never published.
+
+[Selection CSV](site/data/sample-image-comparison/sample_image_selection.csv) · [City sample CSV](site/data/sample-image-comparison/hartford_city_samples.csv). Import IDs as Text in spreadsheets.
